@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hallacas">
-    <title>Hallacas y Bollos — Contador Navideño v2.2</title>
+    <title>Hallacas y Bollos — Contador Navideño v2.3</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -735,60 +735,103 @@
             color: #052e16;
         }
 
-        /* Modal completo de Presupuesto e Ingredientes */
-        .modal-card.modal-tall {
-            max-width: 420px;
-            max-height: 88dvh;
-            padding: 14px;
-            gap: 10px;
+        /* =========================================================
+           PANTALLA COMPLETA DE PRESUPUESTO Y MATERIALES (MÓVIL-FIRST)
+           ========================================================= */
+        .costs-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 45;
+            background: linear-gradient(165deg, #061c14 0%, #092419 55%, #160c0e 100%);
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
         }
 
-        .modal-head-row {
+        .costs-topbar {
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            padding: 10px 12px 8px;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.22);
+            background: rgba(4, 28, 20, 0.92);
         }
 
-        .modal-head-row .modal-title {
-            text-align: left;
-            font-size: 0.9rem;
-        }
-
-        .modal-close-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: rgba(6, 78, 59, 0.8);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #d1fae5;
-            font-size: 16px;
-            font-weight: 800;
+        .costs-back-btn {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+            gap: 5px;
+            height: 36px;
+            padding: 0 11px;
+            border-radius: 10px;
+            background: rgba(6, 78, 59, 0.72);
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            color: #d1fae5;
+            font-size: 13px;
+            font-weight: 800;
         }
 
-        .costs-scroll {
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+        .costs-back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .costs-screen-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #fde68a;
+            letter-spacing: 0.02em;
+            text-align: center;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .costs-curr-pill {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 10px;
+            background: rgba(2, 32, 22, 0.9);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            gap: 2px;
+        }
+
+        .costs-curr-opt {
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .costs-curr-opt.is-active {
+            background: #f59e0b;
+            color: #052e16;
+        }
+
+        /* Resumen fijo siempre visible arriba */
+        .costs-sticky-summary {
+            flex-shrink: 0;
+            padding: 10px 12px 8px;
+            background: rgba(5, 36, 25, 0.94);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            padding-right: 2px;
+            gap: 8px;
         }
 
         .costs-summary-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 7px;
+            gap: 8px;
         }
 
         .costs-kpi {
-            background: rgba(6, 78, 59, 0.55);
-            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: rgba(6, 78, 59, 0.45);
+            border: 1px solid rgba(251, 191, 36, 0.32);
             border-radius: 12px;
             padding: 8px 10px;
             text-align: center;
@@ -796,7 +839,7 @@
 
         .costs-kpi-label {
             display: block;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -806,159 +849,372 @@
         .costs-kpi-val {
             display: block;
             margin-top: 2px;
-            font-size: 1.08rem;
+            font-size: 1.18rem;
             font-weight: 900;
             color: #fcd34d;
         }
 
-        .costs-section {
-            background: rgba(4, 34, 24, 0.72);
-            border: 1px solid rgba(16, 185, 129, 0.28);
-            border-radius: 12px;
-            padding: 9px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .costs-section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-
-        .costs-section-title {
-            font-size: 10.5px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #fde68a;
-        }
-
-        .costs-inline-row {
+        .costs-tabs-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 6px;
+            gap: 5px;
+            padding: 3px;
+            border-radius: 11px;
+            background: rgba(2, 32, 22, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.28);
         }
 
-        .costs-field-label {
-            display: block;
-            font-size: 9.5px;
-            font-weight: 700;
+        .costs-tab-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
             color: var(--text-muted);
-            margin-bottom: 3px;
+            text-align: center;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .costs-input,
-        .costs-select {
-            width: 100%;
-            padding: 7px 8px;
+        .costs-tab-btn.is-active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #052e16;
+        }
+
+        /* Cuerpo con scroll limpio */
+        .costs-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px 12px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .costs-quick-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(6, 44, 31, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 9px 11px;
+        }
+
+        .costs-quick-bar label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #d1fae5;
+            flex-shrink: 0;
+        }
+
+        .costs-quick-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
             border-radius: 9px;
-            background: rgba(6, 78, 59, 0.78);
-            border: 1px solid rgba(251, 191, 36, 0.32);
+            background: rgba(6, 78, 59, 0.8);
+            border: 1px solid rgba(251, 191, 36, 0.38);
             color: #fef3c7;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: right;
             outline: none;
             user-select: text;
             -webkit-user-select: text;
         }
 
-        .costs-input:focus,
-        .costs-select:focus {
-            border-color: #fbbf24;
+        .costs-divide-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(6, 44, 31, 0.55);
+            border: 1px solid rgba(16, 185, 129, 0.24);
+            border-radius: 11px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
         }
 
-        .costs-select option {
-            background: #06281c;
-            color: #fef3c7;
+        .costs-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .btn-mini-pill {
-            padding: 5px 9px;
-            border-radius: 8px;
-            background: rgba(245, 158, 11, 0.22);
-            border: 1px solid rgba(251, 191, 36, 0.48);
-            color: #fde68a;
-            font-size: 10.5px;
+        .btn-action-pill {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: rgba(6, 78, 59, 0.72);
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            color: #d1fae5;
+            font-size: 13px;
             font-weight: 800;
+            text-align: center;
         }
 
-        .btn-mini-pill:active {
-            transform: scale(0.95);
+        .btn-action-pill.primary {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(251, 191, 36, 0.58);
+            color: #fde68a;
         }
 
+        .btn-action-pill:active {
+            transform: scale(0.97);
+        }
+
+        /* Lista compacta de 1 fila por ingrediente (cero ruido) */
         .ingredient-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .ing-row-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 13px;
+            border-radius: 13px;
+            background: rgba(6, 44, 31, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            text-align: left;
+            transition: transform 0.1s ease, border-color 0.15s ease;
+        }
+
+        .ing-row-btn:active {
+            transform: scale(0.985);
+        }
+
+        .ing-row-btn.is-filled {
+            background: rgba(6, 56, 38, 0.88);
+            border-color: rgba(251, 191, 36, 0.48);
+        }
+
+        .ing-row-left {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .ing-row-name {
+            display: block;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #fef3c7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ing-row-sub {
+            display: block;
+            margin-top: 2px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .ing-row-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .ing-row-badge {
+            font-size: 13px;
+            font-weight: 900;
+            color: #fcd34d;
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .ing-row-badge.is-empty {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(167, 243, 208, 0.55);
+        }
+
+        .ing-row-chevron {
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(251, 191, 36, 0.65);
+            line-height: 1;
+        }
+
+        /* Vista limpia de Resumen por Hallaca */
+        .recipe-card {
+            background: rgba(6, 44, 31, 0.82);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 14px;
+            padding: 12px 13px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
-        .ingredient-card {
-            background: rgba(6, 56, 38, 0.6);
-            border: 1px solid rgba(16, 185, 129, 0.32);
-            border-radius: 11px;
-            padding: 8px;
+        .recipe-row {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .ingredient-top {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .ingredient-name {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .btn-del-ing {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: rgba(127, 29, 29, 0.65);
-            border: 1px solid rgba(239, 68, 68, 0.45);
-            color: #fecaca;
-            font-size: 13px;
-            font-weight: 900;
-            flex-shrink: 0;
-        }
-
-        .ingredient-grid {
-            display: grid;
-            grid-template-columns: 1fr 0.8fr 1fr 1fr;
-            gap: 5px;
-        }
-
-        .ingredient-result {
-            display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
-            gap: 6px;
-            padding-top: 4px;
-            border-top: 1px solid rgba(16, 185, 129, 0.2);
-            font-size: 11px;
-            font-weight: 700;
-            color: #a7f3d0;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.18);
         }
 
-        .ingredient-per-unit {
-            color: #fcd34d;
+        .recipe-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .recipe-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ecfdf5;
+        }
+
+        .recipe-vals {
+            text-align: right;
+            font-size: 13.5px;
             font-weight: 900;
+            color: #fcd34d;
             white-space: nowrap;
+        }
+
+        .recipe-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
         }
 
         .empty-ing-hint {
             margin: 0;
-            font-size: 11.5px;
-            line-height: 1.4;
+            font-size: 13px;
+            line-height: 1.45;
             color: var(--text-muted);
             text-align: center;
-            padding: 6px 4px;
+            padding: 18px 12px;
+            background: rgba(6, 44, 31, 0.5);
+            border: 1px dashed rgba(16, 185, 129, 0.35);
+            border-radius: 13px;
+        }
+
+        /* Hoja inferior cómoda para editar 1 ingrediente (2 campos amplios por fila) */
+        .sheet-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 55;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-card {
+            width: 100%;
+            max-width: 480px;
+            background: #06281c;
+            border-top: 1px solid rgba(251, 191, 36, 0.55);
+            border-radius: 20px 20px 0 0;
+            padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sheet-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 900;
+            color: #fde68a;
+        }
+
+        .sheet-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .sheet-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--text-emerald);
+            margin-bottom: 4px;
+        }
+
+        .sheet-input,
+        .sheet-select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border-radius: 11px;
+            background: rgba(6, 78, 59, 0.82);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            color: #fef3c7;
+            font-size: 16px;
+            font-weight: 800;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .sheet-input:focus,
+        .sheet-select:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25);
+        }
+
+        .sheet-select option {
+            background: #06281c;
+            color: #fef3c7;
+        }
+
+        .sheet-preview {
+            padding: 10px 12px;
+            border-radius: 11px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fef3c7;
+        }
+
+        .sheet-preview-val {
+            color: #fcd34d;
+            font-weight: 900;
+        }
+
+        .btn-del-sheet {
+            height: 36px;
+            padding: 0 11px;
+            border-radius: 10px;
+            background: rgba(127, 29, 29, 0.72);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+            font-size: 12px;
+            font-weight: 800;
         }
 
         /* Controles: Pausar | -1 | Reiniciar */
@@ -1350,7 +1606,7 @@
                     </svg>
                     <div class="brand-text">
                         <h1 class="header-title">Hallacas y Bollos</h1>
-                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.2 Sin Internet</p>
+                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.3 Sin Internet</p>
                     </div>
                 </div>
 
@@ -1593,66 +1849,119 @@
                 </div>
             </div>
 
-            <!-- Modal Presupuesto y Materiales por Hallaca -->
-            <div id="costs-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="costs-modal-title">
-                <div class="modal-card modal-tall">
-                    <div class="modal-head-row">
-                        <h2 id="costs-modal-title" class="modal-title">💰 Presupuesto y Materiales</h2>
-                        <button id="btn-close-costs" type="button" class="modal-close-btn" aria-label="Cerrar">✕</button>
+            <!-- Pantalla completa: Presupuesto y Materiales (Móvil-First) -->
+            <div id="costs-modal" class="costs-screen hidden" role="dialog" aria-modal="true" aria-labelledby="costs-modal-title">
+                <div class="costs-topbar">
+                    <button id="btn-close-costs" type="button" class="costs-back-btn" aria-label="Volver al contador">← Volver</button>
+                    <h2 id="costs-modal-title" class="costs-screen-title">💰 Costos y Materiales</h2>
+                    <div class="costs-curr-pill" aria-label="Moneda">
+                        <button id="btn-curr-usd" type="button" class="costs-curr-opt is-active">$</button>
+                        <button id="btn-curr-bs" type="button" class="costs-curr-opt">Bs</button>
+                    </div>
+                </div>
+
+                <!-- Resumen siempre visible arriba -->
+                <div class="costs-sticky-summary">
+                    <div class="costs-summary-grid">
+                        <div class="costs-kpi">
+                            <span class="costs-kpi-label">Gasto real usado</span>
+                            <span id="costs-total-kpi" class="costs-kpi-val tabular">$0.00</span>
+                        </div>
+                        <div class="costs-kpi">
+                            <span id="costs-unit-kpi-label" class="costs-kpi-label">Precio por hallaca</span>
+                            <span id="costs-unit-kpi" class="costs-kpi-val tabular">--</span>
+                        </div>
                     </div>
 
-                    <div class="costs-scroll">
-                        <!-- Resumen en vivo -->
-                        <div class="costs-summary-grid">
-                            <div class="costs-kpi">
-                                <span class="costs-kpi-label">Gasto real usado</span>
-                                <span id="costs-total-kpi" class="costs-kpi-val tabular">$0.00</span>
-                            </div>
-                            <div class="costs-kpi">
-                                <span id="costs-unit-kpi-label" class="costs-kpi-label">Precio por hallaca</span>
-                                <span id="costs-unit-kpi" class="costs-kpi-val tabular">--</span>
+                    <div class="costs-tabs-row" role="tablist">
+                        <button id="tab-costs-materials" type="button" class="costs-tab-btn is-active" role="tab" aria-selected="true">📋 Materiales</button>
+                        <button id="tab-costs-summary" type="button" class="costs-tab-btn" role="tab" aria-selected="false">📊 Por hallaca</button>
+                    </div>
+                </div>
+
+                <!-- Cuerpo deslizable -->
+                <div class="costs-body">
+                    <!-- Pestaña 1: Materiales -->
+                    <div id="panel-costs-materials" style="display:flex;flex-direction:column;gap:10px;">
+                        <div class="costs-quick-bar">
+                            <label for="budget-quick-input">Presupuesto rápido</label>
+                            <input id="budget-quick-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej: 120" class="costs-quick-input tabular" />
+                        </div>
+
+                        <div class="costs-divide-bar">
+                            <span>Dividir gasto entre:</span>
+                            <div class="costs-curr-pill">
+                                <button id="btn-div-hallacas" type="button" class="costs-curr-opt is-active">Hallacas</button>
+                                <button id="btn-div-total" type="button" class="costs-curr-opt">Total</button>
                             </div>
                         </div>
 
-                        <!-- Configuración: Moneda + Qué dividir + Presupuesto rápido -->
-                        <div class="costs-section">
-                            <div class="costs-inline-row">
-                                <div>
-                                    <span class="costs-field-label">Moneda</span>
-                                    <div class="currency-switcher">
-                                        <button id="btn-curr-usd" type="button" class="currency-btn is-active">$ USD</button>
-                                        <button id="btn-curr-bs" type="button" class="currency-btn">Bs</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="costs-field-label">Dividir gasto entre</span>
-                                    <div class="currency-switcher">
-                                        <button id="btn-div-hallacas" type="button" class="currency-btn is-active">Hallacas</button>
-                                        <button id="btn-div-total" type="button" class="currency-btn">Total</button>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="costs-actions-bar">
+                            <button id="btn-load-typical" type="button" class="btn-action-pill">✨ Lista típica</button>
+                            <button id="btn-add-ing" type="button" class="btn-action-pill primary">+ Agregar material</button>
+                        </div>
 
+                        <div id="ingredient-list" class="ingredient-list"></div>
+                    </div>
+
+                    <!-- Pestaña 2: Resumen limpio por hallaca -->
+                    <div id="panel-costs-summary" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+                        <div id="recipe-summary-container"></div>
+                    </div>
+                </div>
+
+                <!-- Hoja inferior para editar 1 ingrediente a la vez (2 campos grandes por fila) -->
+                <div id="ing-editor-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ing-sheet-title">
+                    <form id="ing-editor-form" class="sheet-card" novalidate>
+                        <div class="sheet-head">
+                            <h3 id="ing-sheet-title" class="sheet-title">Editar material</h3>
+                            <button id="btn-del-ing-sheet" type="button" class="btn-del-sheet">🗑️ Borrar</button>
+                        </div>
+
+                        <div>
+                            <label for="ing-edit-name" class="sheet-label">Nombre del ingrediente</label>
+                            <input id="ing-edit-name" type="text" placeholder="Ej: Harina de maíz" class="sheet-input" />
+                        </div>
+
+                        <div class="sheet-grid-2">
                             <div>
-                                <label for="budget-quick-input" class="costs-field-label">Presupuesto total rápido (si no pones precio a cada ingrediente)</label>
-                                <input id="budget-quick-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej: 120" class="costs-input tabular" />
+                                <label for="ing-edit-bought" class="sheet-label">Compré</label>
+                                <input id="ing-edit-bought" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="sheet-input tabular" />
+                            </div>
+                            <div>
+                                <label for="ing-edit-unit" class="sheet-label">Unidad</label>
+                                <select id="ing-edit-unit" class="sheet-select">
+                                    <option value="kg">Kilogramos (kg)</option>
+                                    <option value="g">Gramos (g)</option>
+                                    <option value="L">Litros (L)</option>
+                                    <option value="ml">Mililitros (ml)</option>
+                                    <option value="und">Unidades (und)</option>
+                                    <option value="paq">Paquetes (paq)</option>
+                                </select>
                             </div>
                         </div>
 
-                        <!-- Lista de ingredientes y cantidades -->
-                        <div class="costs-section">
-                            <div class="costs-section-head">
-                                <span class="costs-section-title">Ingredientes (Compré − Sobró)</span>
-                                <div style="display:flex;gap:5px;">
-                                    <button id="btn-load-typical" type="button" class="btn-mini-pill">✨ Lista típica</button>
-                                    <button id="btn-add-ing" type="button" class="btn-mini-pill">+ Agregar</button>
-                                </div>
+                        <div class="sheet-grid-2">
+                            <div>
+                                <label for="ing-edit-leftover" class="sheet-label">Sobró (opcional)</label>
+                                <input id="ing-edit-leftover" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="sheet-input tabular" />
                             </div>
-                            <div id="ingredient-list" class="ingredient-list"></div>
+                            <div>
+                                <label id="ing-edit-cost-label" for="ing-edit-cost" class="sheet-label">Costo total ($)</label>
+                                <input id="ing-edit-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="sheet-input tabular" />
+                            </div>
                         </div>
-                    </div>
 
-                    <button id="btn-done-costs" type="button" class="modal-btn primary" style="width:100%;">Listo</button>
+                        <div class="sheet-preview">
+                            <span id="ing-sheet-used" class="tabular">Usado: 0</span>
+                            <span id="ing-sheet-per-unit" class="sheet-preview-val tabular">--</span>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button id="btn-cancel-ing-sheet" type="button" class="modal-btn secondary">Cancelar</button>
+                            <button type="submit" class="modal-btn primary">Guardar</button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
@@ -1784,10 +2093,14 @@
 
         const costsModal = document.getElementById('costs-modal');
         const btnCloseCosts = document.getElementById('btn-close-costs');
-        const btnDoneCosts = document.getElementById('btn-done-costs');
         const costsTotalKpi = document.getElementById('costs-total-kpi');
         const costsUnitKpiLabel = document.getElementById('costs-unit-kpi-label');
         const costsUnitKpi = document.getElementById('costs-unit-kpi');
+        const tabCostsMaterials = document.getElementById('tab-costs-materials');
+        const tabCostsSummary = document.getElementById('tab-costs-summary');
+        const panelCostsMaterials = document.getElementById('panel-costs-materials');
+        const panelCostsSummary = document.getElementById('panel-costs-summary');
+        const recipeSummaryContainer = document.getElementById('recipe-summary-container');
         const btnCurrUsd = document.getElementById('btn-curr-usd');
         const btnCurrBs = document.getElementById('btn-curr-bs');
         const btnDivHallacas = document.getElementById('btn-div-hallacas');
@@ -1796,6 +2109,22 @@
         const btnLoadTypical = document.getElementById('btn-load-typical');
         const btnAddIng = document.getElementById('btn-add-ing');
         const ingredientListEl = document.getElementById('ingredient-list');
+
+        const ingEditorSheet = document.getElementById('ing-editor-sheet');
+        const ingEditorForm = document.getElementById('ing-editor-form');
+        const ingSheetTitle = document.getElementById('ing-sheet-title');
+        const btnDelIngSheet = document.getElementById('btn-del-ing-sheet');
+        const ingEditName = document.getElementById('ing-edit-name');
+        const ingEditBought = document.getElementById('ing-edit-bought');
+        const ingEditUnit = document.getElementById('ing-edit-unit');
+        const ingEditLeftover = document.getElementById('ing-edit-leftover');
+        const ingEditCostLabel = document.getElementById('ing-edit-cost-label');
+        const ingEditCost = document.getElementById('ing-edit-cost');
+        const ingSheetUsed = document.getElementById('ing-sheet-used');
+        const ingSheetPerUnit = document.getElementById('ing-sheet-per-unit');
+        const btnCancelIngSheet = document.getElementById('btn-cancel-ing-sheet');
+        let editingIngredientId = null;
+        let activeCostsTab = 'materials';
 
         const installModal = document.getElementById('install-modal');
         const installModalDesc = document.getElementById('install-modal-desc');
@@ -2654,18 +2983,21 @@
                 }
 
                 if (state.ingredients.length > 0) {
-                    budgetSubText.textContent = `📋 ${state.ingredients.length} materiales · Toca para ver gasto por ${m.unitLabel}`;
+                    budgetSubText.textContent = `📋 ${m.activeIngredients}/${state.ingredients.length} materiales cargados · Toca para abrir`;
                 } else {
                     budgetSubText.textContent = `Toca para editar presupuesto o agregar ingredientes`;
                 }
             }
 
-            // Actualizar KPIs dentro del modal si está abierto
+            // Actualizar resumen fijo arriba en la pantalla de Costos
             costsTotalKpi.textContent = formatMoney(m.totalSpent);
             costsUnitKpiLabel.textContent = `Precio por ${m.unitLabel}`;
             costsUnitKpi.textContent = m.totalSpent > 0 && m.divisor > 0
                 ? formatMoney(m.costPerUnit)
                 : '--';
+
+            tabCostsMaterials.textContent = `📋 Materiales (${state.ingredients.length})`;
+            tabCostsSummary.textContent = `📊 Por ${m.unitLabel}`;
 
             btnCurrUsd.classList.toggle('is-active', state.currency === '$');
             btnCurrBs.classList.toggle('is-active', state.currency === 'Bs');
@@ -2673,114 +3005,248 @@
             btnDivTotal.classList.toggle('is-active', state.divideBy === 'total');
 
             if (!costsModal.classList.contains('hidden')) {
-                updateIngredientResultRows();
+                renderIngredientsList();
+                renderRecipeSummary();
             }
-        }
-
-        function updateIngredientResultRows() {
-            const m = getCostMetrics();
-            state.ingredients.forEach((ing) => {
-                const row = ingredientListEl.querySelector(`[data-ing-result="${ing.id}"]`);
-                if (!row) return;
-                const used = getIngredientUsed(ing);
-                const usedCost = getIngredientUsedCost(ing);
-                const leftEl = row.querySelector('.ing-used-text');
-                const rightEl = row.querySelector('.ingredient-per-unit');
-
-                if (used <= 0) {
-                    leftEl.textContent = 'Pon cuánto compraste arriba';
-                    rightEl.textContent = '--';
-                    return;
-                }
-
-                leftEl.textContent = `Usado: ${formatNumberClean(used, 2)} ${ing.unit}`;
-                if (m.divisor > 0) {
-                    const qtyPart = `${formatQtyPerUnit(used / m.divisor, ing.unit)}/${m.unitLabel}`;
-                    const costPart = usedCost > 0 ? ` · ${formatMoney(usedCost / m.divisor)}` : '';
-                    rightEl.textContent = `${qtyPart}${costPart}`;
-                } else {
-                    rightEl.textContent = `Suma ${m.unitLabel}s`;
-                }
-            });
         }
 
         function escapeAttr(str) {
             return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         }
 
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function switchCostsTab(tab) {
+            vibrate(10);
+            activeCostsTab = tab;
+            const isMat = tab === 'materials';
+            tabCostsMaterials.classList.toggle('is-active', isMat);
+            tabCostsMaterials.setAttribute('aria-selected', String(isMat));
+            tabCostsSummary.classList.toggle('is-active', !isMat);
+            tabCostsSummary.setAttribute('aria-selected', String(!isMat));
+            panelCostsMaterials.classList.toggle('hidden', !isMat);
+            panelCostsSummary.classList.toggle('hidden', isMat);
+            if (!isMat) renderRecipeSummary();
+        }
+
         function renderIngredientsList() {
+            const m = getCostMetrics();
             if (state.ingredients.length === 0) {
-                ingredientListEl.innerHTML = '<p class="empty-ing-hint">Aún no hay materiales. Toca <strong>✨ Lista típica</strong> para cargar los ingredientes de hallacas o <strong>+ Agregar</strong>.</p>';
+                ingredientListEl.innerHTML = '<p class="empty-ing-hint">Aún no tienes ingredientes.<br>Toca <strong>✨ Lista típica</strong> o <strong>+ Agregar material</strong> para empezar.</p>';
                 return;
             }
 
-            ingredientListEl.innerHTML = state.ingredients.map((ing) => `
-                <div class="ingredient-card" data-ing-id="${ing.id}">
-                    <div class="ingredient-top">
-                        <input type="text" class="costs-input ingredient-name" data-field="name" value="${escapeAttr(ing.name)}" placeholder="Ej: Harina de maíz" aria-label="Nombre del ingrediente" />
-                        <button type="button" class="btn-del-ing" data-action="delete" aria-label="Eliminar ingrediente">✕</button>
-                    </div>
-                    <div class="ingredient-grid">
-                        <div>
-                            <span class="costs-field-label">Compré</span>
-                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="bought" value="${ing.bought || ''}" placeholder="0" />
-                        </div>
-                        <div>
-                            <span class="costs-field-label">Und</span>
-                            <select class="costs-select" data-field="unit" aria-label="Unidad">
-                                ${['kg', 'g', 'L', 'ml', 'und', 'paq'].map((u) => `<option value="${u}" ${ing.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
-                            </select>
-                        </div>
-                        <div>
-                            <span class="costs-field-label">Sobró</span>
-                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="leftover" value="${ing.leftover || ''}" placeholder="0" />
-                        </div>
-                        <div>
-                            <span class="costs-field-label">Costo (${state.currency})</span>
-                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="cost" value="${ing.cost || ''}" placeholder="0" />
-                        </div>
-                    </div>
-                    <div class="ingredient-result" data-ing-result="${ing.id}">
-                        <span class="ing-used-text tabular"></span>
-                        <span class="ingredient-per-unit tabular"></span>
-                    </div>
-                </div>
-            `).join('');
+            ingredientListEl.innerHTML = state.ingredients.map((ing) => {
+                const used = getIngredientUsed(ing);
+                const usedCost = getIngredientUsedCost(ing);
+                const isFilled = used > 0 || usedCost > 0;
+                const nameText = ing.name.trim() || 'Sin nombre';
 
-            updateIngredientResultRows();
+                let subText = 'Tocar para cargar cantidad';
+                let badgeHtml = '<span class="ing-row-badge is-empty">Cargar</span>';
+
+                if (isFilled) {
+                    const parts = [];
+                    if (used > 0) parts.push(`${formatNumberClean(used, 2)} ${ing.unit} usados`);
+                    if (usedCost > 0) parts.push(formatMoney(usedCost));
+                    subText = parts.join(' · ');
+
+                    if (used > 0 && m.divisor > 0) {
+                        const qtyStr = `${formatQtyPerUnit(used / m.divisor, ing.unit)}/${m.unitLabel}`;
+                        const costStr = usedCost > 0 ? `<br><span style="font-size:11px;color:#a7f3d0;font-weight:700;">${formatMoney(usedCost / m.divisor)}</span>` : '';
+                        badgeHtml = `<span class="ing-row-badge tabular">${qtyStr}${costStr}</span>`;
+                    } else if (usedCost > 0 && m.divisor > 0) {
+                        badgeHtml = `<span class="ing-row-badge tabular">${formatMoney(usedCost / m.divisor)}/${m.unitLabel}</span>`;
+                    } else {
+                        badgeHtml = `<span class="ing-row-badge is-empty">Suma ${m.unitLabel}s</span>`;
+                    }
+                }
+
+                return `
+                    <button type="button" class="ing-row-btn ${isFilled ? 'is-filled' : ''}" data-open-ing="${ing.id}">
+                        <div class="ing-row-left">
+                            <span class="ing-row-name">${escapeHtml(nameText)}</span>
+                            <span class="ing-row-sub tabular">${subText}</span>
+                        </div>
+                        <div class="ing-row-right">
+                            ${badgeHtml}
+                            <span class="ing-row-chevron" aria-hidden="true">›</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderRecipeSummary() {
+            const m = getCostMetrics();
+            const filled = state.ingredients.filter((ing) => getIngredientUsed(ing) > 0 || getIngredientUsedCost(ing) > 0);
+
+            if (filled.length === 0) {
+                recipeSummaryContainer.innerHTML = `
+                    <p class="empty-ing-hint">
+                        Todavía no has cargado cantidades en tus materiales.<br><br>
+                        Ve a la pestaña <strong>📋 Materiales</strong> y toca cualquier ingrediente para anotar cuánto compraste.
+                    </p>
+                `;
+                return;
+            }
+
+            if (m.divisor <= 0) {
+                recipeSummaryContainer.innerHTML = `
+                    <p class="empty-ing-hint">
+                        Ya tienes <strong>${filled.length} materiales</strong> cargados.<br><br>
+                        Cuando sumes al menos <strong>1 ${m.unitLabel}</strong> en el contador, aquí verás exactamente cuánto se gastó de cada material por ${m.unitLabel}.
+                    </p>
+                `;
+                return;
+            }
+
+            const rowsHtml = filled.map((ing) => {
+                const used = getIngredientUsed(ing);
+                const usedCost = getIngredientUsedCost(ing);
+                const qtyPerUnit = used > 0 ? formatQtyPerUnit(used / m.divisor, ing.unit) : '--';
+                const costSub = usedCost > 0 ? `${formatMoney(usedCost / m.divisor)} por ${m.unitLabel}` : `Total usado: ${formatNumberClean(used, 2)} ${ing.unit}`;
+                return `
+                    <div class="recipe-row">
+                        <div>
+                            <span class="recipe-name">${escapeHtml(ing.name.trim() || 'Sin nombre')}</span>
+                            <span class="recipe-sub tabular">${costSub}</span>
+                        </div>
+                        <div class="recipe-vals tabular">${qtyPerUnit}</div>
+                    </div>
+                `;
+            }).join('');
+
+            recipeSummaryContainer.innerHTML = `
+                <div class="recipe-card">
+                    <div style="font-size:11.5px;font-weight:800;color:#fde68a;text-transform:uppercase;letter-spacing:0.04em;">
+                        Gasto exacto por ${m.unitLabel} (${m.divisor} ${m.unitLabel}${m.divisor === 1 ? '' : 's'})
+                    </div>
+                    ${rowsHtml}
+                </div>
+            `;
+        }
+
+        function updateIngSheetPreview() {
+            const m = getCostMetrics();
+            const bought = Math.max(0, parseFloat(ingEditBought.value) || 0);
+            const leftover = Math.max(0, parseFloat(ingEditLeftover.value) || 0);
+            const cost = Math.max(0, parseFloat(ingEditCost.value) || 0);
+            const unit = ingEditUnit.value;
+            const used = Math.max(0, bought - leftover);
+            const usedCost = cost > 0 ? (bought > 0 ? cost * (used / bought) : cost) : 0;
+
+            ingSheetUsed.textContent = `Usado: ${formatNumberClean(used, 2)} ${unit}`;
+            if (used > 0 && m.divisor > 0) {
+                const qtyPart = `${formatQtyPerUnit(used / m.divisor, unit)}/${m.unitLabel}`;
+                const costPart = usedCost > 0 ? ` · ${formatMoney(usedCost / m.divisor)}` : '';
+                ingSheetPerUnit.textContent = `${qtyPart}${costPart}`;
+            } else if (usedCost > 0 && m.divisor > 0) {
+                ingSheetPerUnit.textContent = `${formatMoney(usedCost / m.divisor)}/${m.unitLabel}`;
+            } else if (used > 0) {
+                ingSheetPerUnit.textContent = `Suma ${m.unitLabel}s para calcular`;
+            } else {
+                ingSheetPerUnit.textContent = '--';
+            }
+        }
+
+        function openIngEditor(id) {
+            vibrate(10);
+            editingIngredientId = id || null;
+            const existing = id ? state.ingredients.find((item) => item.id === id) : null;
+
+            ingSheetTitle.textContent = existing ? 'Editar material' : 'Nuevo material';
+            btnDelIngSheet.classList.toggle('hidden', !existing);
+            ingEditCostLabel.textContent = `Costo total (${state.currency})`;
+
+            ingEditName.value = existing ? existing.name : '';
+            ingEditBought.value = existing && existing.bought > 0 ? existing.bought : '';
+            ingEditUnit.value = existing ? existing.unit : 'kg';
+            ingEditLeftover.value = existing && existing.leftover > 0 ? existing.leftover : '';
+            ingEditCost.value = existing && existing.cost > 0 ? existing.cost : '';
+
+            updateIngSheetPreview();
+            ingEditorSheet.classList.remove('hidden');
+
+            setTimeout(() => {
+                if (existing) {
+                    ingEditBought.focus();
+                    ingEditBought.select();
+                } else {
+                    ingEditName.focus();
+                }
+            }, 40);
+        }
+
+        function closeIngEditor() {
+            ingEditorSheet.classList.add('hidden');
+            editingIngredientId = null;
+        }
+
+        function saveIngEditor(event) {
+            event.preventDefault();
+            vibrate(15);
+            const name = ingEditName.value.trim();
+            const bought = Math.max(0, parseFloat(ingEditBought.value) || 0);
+            const leftover = Math.max(0, parseFloat(ingEditLeftover.value) || 0);
+            const cost = Math.max(0, parseFloat(ingEditCost.value) || 0);
+            const unit = ingEditUnit.value;
+
+            if (!name && bought === 0 && cost === 0) {
+                closeIngEditor();
+                return;
+            }
+
+            if (editingIngredientId) {
+                const ing = state.ingredients.find((item) => item.id === editingIngredientId);
+                if (ing) {
+                    ing.name = name || 'Material';
+                    ing.bought = bought;
+                    ing.leftover = leftover;
+                    ing.unit = unit;
+                    ing.cost = cost;
+                }
+            } else {
+                state.ingredients.push({
+                    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    name: name || 'Material',
+                    bought,
+                    leftover,
+                    unit,
+                    cost
+                });
+            }
+
+            saveState();
+            closeIngEditor();
+            updateBudgetUI();
+        }
+
+        function deleteCurrentIng() {
+            if (!editingIngredientId) return;
+            vibrate(15);
+            state.ingredients = state.ingredients.filter((item) => item.id !== editingIngredientId);
+            saveState();
+            closeIngEditor();
+            updateBudgetUI();
+            showToast('🗑️ Material eliminado');
         }
 
         function openCostsModal() {
             vibrate(12);
             cancelConfirmations();
             budgetQuickInput.value = state.budget > 0 ? state.budget : '';
-            renderIngredientsList();
             costsModal.classList.remove('hidden');
+            switchCostsTab(activeCostsTab);
             updateBudgetUI();
         }
 
         function closeCostsModal() {
+            closeIngEditor();
             costsModal.classList.add('hidden');
             updateBudgetUI();
-        }
-
-        function addIngredient(preset = null) {
-            vibrate(10);
-            state.ingredients.push({
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                name: preset ? preset.name : '',
-                bought: 0,
-                leftover: 0,
-                unit: preset ? preset.unit : 'kg',
-                cost: 0
-            });
-            saveState();
-            renderIngredientsList();
-            updateBudgetUI();
-            if (!preset) {
-                const inputs = ingredientListEl.querySelectorAll('.ingredient-name');
-                if (inputs.length > 0) inputs[inputs.length - 1].focus();
-            }
         }
 
         function loadTypicalIngredients() {
@@ -2801,45 +3267,8 @@
                 }
             });
             saveState();
-            renderIngredientsList();
             updateBudgetUI();
             showToast(added > 0 ? `✨ Se agregaron ${added} ingredientes típicos` : 'Ya tienes la lista típica cargada');
-        }
-
-        function handleIngredientInput(event) {
-            const card = event.target.closest('.ingredient-card');
-            if (!card) return;
-            const id = card.getAttribute('data-ing-id');
-            const field = event.target.getAttribute('data-field');
-            if (!id || !field) return;
-
-            const ing = state.ingredients.find((item) => item.id === id);
-            if (!ing) return;
-
-            if (field === 'name') {
-                ing.name = event.target.value;
-            } else if (field === 'unit') {
-                ing.unit = event.target.value;
-            } else {
-                const parsed = parseFloat(event.target.value);
-                ing[field] = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-            }
-
-            saveState();
-            updateBudgetUI();
-        }
-
-        function handleIngredientClick(event) {
-            const delBtn = event.target.closest('[data-action="delete"]');
-            if (!delBtn) return;
-            const card = delBtn.closest('.ingredient-card');
-            if (!card) return;
-            const id = card.getAttribute('data-ing-id');
-            vibrate(12);
-            state.ingredients = state.ingredients.filter((item) => item.id !== id);
-            saveState();
-            renderIngredientsList();
-            updateBudgetUI();
         }
 
         // =========================================================
@@ -2948,21 +3377,19 @@
 
         btnCosts.addEventListener('click', openCostsModal);
         btnCloseCosts.addEventListener('click', closeCostsModal);
-        btnDoneCosts.addEventListener('click', closeCostsModal);
-        costsModal.addEventListener('click', (e) => { if (e.target === costsModal) closeCostsModal(); });
+        tabCostsMaterials.addEventListener('click', () => switchCostsTab('materials'));
+        tabCostsSummary.addEventListener('click', () => switchCostsTab('summary'));
 
         btnCurrUsd.addEventListener('click', () => {
             vibrate(10);
             state.currency = '$';
             saveState();
-            renderIngredientsList();
             updateBudgetUI();
         });
         btnCurrBs.addEventListener('click', () => {
             vibrate(10);
             state.currency = 'Bs';
             saveState();
-            renderIngredientsList();
             updateBudgetUI();
         });
         btnDivHallacas.addEventListener('click', () => {
@@ -2984,10 +3411,21 @@
             updateBudgetUI();
         });
         btnLoadTypical.addEventListener('click', loadTypicalIngredients);
-        btnAddIng.addEventListener('click', () => addIngredient());
-        ingredientListEl.addEventListener('input', handleIngredientInput);
-        ingredientListEl.addEventListener('change', handleIngredientInput);
-        ingredientListEl.addEventListener('click', handleIngredientClick);
+        btnAddIng.addEventListener('click', () => openIngEditor(null));
+        ingredientListEl.addEventListener('click', (e) => {
+            const rowBtn = e.target.closest('[data-open-ing]');
+            if (!rowBtn) return;
+            openIngEditor(rowBtn.getAttribute('data-open-ing'));
+        });
+
+        ingEditorForm.addEventListener('submit', saveIngEditor);
+        btnCancelIngSheet.addEventListener('click', closeIngEditor);
+        btnDelIngSheet.addEventListener('click', deleteCurrentIng);
+        ingEditorSheet.addEventListener('click', (e) => { if (e.target === ingEditorSheet) closeIngEditor(); });
+        [ingEditBought, ingEditUnit, ingEditLeftover, ingEditCost].forEach((el) => {
+            el.addEventListener('input', updateIngSheetPreview);
+            el.addEventListener('change', updateIngSheetPreview);
+        });
 
         window.addEventListener('resize', applyLayoutMode);
         window.addEventListener('orientationchange', applyLayoutMode);
