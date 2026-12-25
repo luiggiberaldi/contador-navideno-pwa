@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hallacas-bollos-v2.0.0';
+const CACHE_NAME = 'hallacas-bollos-v2.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,10 +35,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtmlRequest =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html');
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((fresh) => {
+          if (fresh && fresh.ok) {
+            const copy = fresh.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return fresh;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) {
-        // Actualiza en segundo plano cuando hay internet
         fetch(event.request)
           .then((fresh) => {
             if (fresh && fresh.ok) {

@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hallacas">
-    <title>Hallacas y Bollos — Contador Navideño v2.0</title>
+    <title>Hallacas y Bollos — Contador Navideño v2.1</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -284,6 +284,54 @@
         .col-right {
             justify-content: flex-end;
             gap: 7px;
+        }
+
+        /* =========================================================
+           SELECTOR RÁPIDO: HALLACAS vs BOLLOS
+           ========================================================= */
+        .mode-switcher {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 4px;
+            border-radius: 13px;
+            background: rgba(2, 32, 22, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            width: 100%;
+        }
+
+        .mode-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            transition: transform 0.12s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .mode-tab:active {
+            transform: scale(0.97);
+        }
+
+        .mode-tab.is-active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #052e16;
+            border-color: rgba(254, 243, 199, 0.55);
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.32);
+        }
+
+        .app-shell.is-horizontal .mode-tab {
+            padding: 6px 8px;
+            font-size: 0.74rem;
         }
 
         /* =========================================================
@@ -992,7 +1040,7 @@
                     </svg>
                     <div class="brand-text">
                         <h1 class="header-title">Hallacas y Bollos</h1>
-                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.0 Sin Internet</p>
+                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.1 Sin Internet</p>
                     </div>
                 </div>
 
@@ -1037,12 +1085,24 @@
                 <!-- COLUMNA IZQUIERDA -->
                 <section class="col-left" aria-label="Contador principal">
 
-                    <!-- Selector Hallacas / Bollos + Total General -->
+                    <!-- Selector claro entre Hallacas y Bollos -->
+                    <div class="mode-switcher" role="tablist" aria-label="Elegir qué contar">
+                        <button id="tab-hallacas" type="button" class="mode-tab is-active" role="tab" aria-selected="true">
+                            <span>🫔</span>
+                            <span>Hallacas</span>
+                        </button>
+                        <button id="tab-bollos" type="button" class="mode-tab" role="tab" aria-selected="false">
+                            <span>🌽</span>
+                            <span>Bollos</span>
+                        </button>
+                    </div>
+
+                    <!-- Resumen Hallacas / Bollos + Total General -->
                     <div class="summary-strip">
-                        <div id="card-hallacas" class="summary-card selectable" role="button" tabindex="0" aria-label="Seleccionar contador de Hallacas">
+                        <div id="card-hallacas" class="summary-card selectable is-active" role="button" tabindex="0" aria-label="Seleccionar contador de Hallacas">
                             <div>
                                 <span class="summary-label">Hallacas</span>
-                                <span id="hallacas-display" class="summary-value tabular">159</span>
+                                <span id="hallacas-display" class="summary-value tabular">0</span>
                             </div>
                             <button id="btn-edit-hallacas" type="button" class="mini-edit-btn" aria-label="Editar cantidad de hallacas">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1051,7 +1111,7 @@
                             </button>
                         </div>
 
-                        <div id="card-bollos" class="summary-card selectable is-active" role="button" tabindex="0" aria-label="Seleccionar contador de Bollos">
+                        <div id="card-bollos" class="summary-card selectable" role="button" tabindex="0" aria-label="Seleccionar contador de Bollos">
                             <div>
                                 <span class="summary-label">Bollos</span>
                                 <span id="bollos-summary-display" class="summary-value tabular">0</span>
@@ -1066,7 +1126,7 @@
                         <div class="summary-card total-card" aria-label="Total general">
                             <div>
                                 <span class="summary-label">Total</span>
-                                <span id="total-display" class="summary-value tabular">159</span>
+                                <span id="total-display" class="summary-value tabular">0</span>
                             </div>
                             <span aria-hidden="true" style="font-size:1rem;line-height:1;">🎄</span>
                         </div>
@@ -1075,13 +1135,13 @@
                     <!-- Número gigante activo + cronómetro en vivo + meta -->
                     <div class="counter-hero">
                         <div class="counter-top-row">
-                            <span id="active-mode-label" class="counter-mode-label">Bollos</span>
+                            <span id="active-mode-label" class="counter-mode-label">Hallacas</span>
                             <span id="live-timer-pill" class="live-timer-pill tabular hidden">⏱ 0:00</span>
                         </div>
 
                         <span id="main-count-display" class="counter-number tabular">0</span>
 
-                        <p id="initial-indicator" class="initial-pill tabular">Inicio: 0 · +0 bollos</p>
+                        <p id="initial-indicator" class="initial-pill tabular">Inicio: 0 · +0 hallacas</p>
 
                         <!-- Barra de Meta tocable -->
                         <button id="btn-goal" type="button" class="goal-box" aria-label="Configurar meta">
@@ -1100,7 +1160,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                         </svg>
-                        <span id="btn-increment-text">Sumar 1 Bollo</span>
+                        <span id="btn-increment-text">Sumar 1 Hallaca</span>
                     </button>
                 </section>
 
@@ -1111,7 +1171,7 @@
                     <div class="stats-card">
                         <div class="stats-avg-block">
                             <div class="stats-avg-head">
-                                <span id="avg-label" class="stats-label">Tiempo promedio por bollo</span>
+                                <span id="avg-label" class="stats-label">Tiempo promedio por hallaca</span>
                                 <span id="paused-badge" class="paused-badge hidden">En pausa</span>
                             </div>
                             <p id="avg-time-display" class="avg-value tabular">--</p>
@@ -1162,7 +1222,7 @@
 
                     <!-- Valor inicial del contador activo -->
                     <form id="initial-value-form" class="initial-form" novalidate>
-                        <label id="initial-form-label" for="initial-value-input" class="initial-label">Inicio bollos</label>
+                        <label id="initial-form-label" for="initial-value-input" class="initial-label">Inicio hallacas</label>
                         <input
                             id="initial-value-input"
                             type="number"
@@ -1221,12 +1281,11 @@
         // =========================================================
         // CONSTANTES Y MODELO DE ESTADO v2.0
         // =========================================================
-        const STORAGE_KEY_V2 = 'contador_hallacas_bollos_v2';
-        const STORAGE_KEY_V1 = 'contador_hallacas_bollos_v1';
+        const STORAGE_KEY_V2 = 'contador_hallacas_bollos_v2_1';
         const LONG_BREAK_MS = 10 * 60 * 1000; // 10 min sin tocar = descanso automático
         const UNDO_INTERVAL_WINDOW_MS = 15000; // Si restas dentro de 15s, borra el último intervalo falso
 
-        function createCounterState(initialCount, initialBase = 0) {
+        function createCounterState(initialCount = 0, initialBase = 0) {
             return {
                 count: initialCount,
                 initial: initialBase,
@@ -1241,11 +1300,11 @@
         }
 
         let state = {
-            activeMode: 'bollos', // 'bollos' | 'hallacas'
+            activeMode: 'hallacas', // 'hallacas' | 'bollos'
             layoutMode: 'vertical',
             soundEnabled: false,
             counters: {
-                hallacas: createCounterState(159, 159),
+                hallacas: createCounterState(0, 0),
                 bollos: createCounterState(0, 0)
             }
         };
@@ -1277,6 +1336,8 @@
         const btnShare = document.getElementById('btn-share');
         const btnOrientation = document.getElementById('btn-orientation');
 
+        const tabHallacas = document.getElementById('tab-hallacas');
+        const tabBollos = document.getElementById('tab-bollos');
         const cardHallacas = document.getElementById('card-hallacas');
         const cardBollos = document.getElementById('card-bollos');
         const hallacasDisplay = document.getElementById('hallacas-display');
@@ -1470,34 +1531,9 @@
                     }
                     state.soundEnabled = Boolean(data.soundEnabled);
                     if (data.counters) {
-                        state.counters.hallacas = sanitizeCounter(data.counters.hallacas, 159, 159);
+                        state.counters.hallacas = sanitizeCounter(data.counters.hallacas, 0, 0);
                         state.counters.bollos = sanitizeCounter(data.counters.bollos, 0, 0);
                     }
-                    return;
-                }
-
-                // Migrar datos previos de v1 si existen
-                const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
-                if (rawV1) {
-                    const old = JSON.parse(rawV1);
-                    if (typeof old.hallacasCount === 'number' && Number.isFinite(old.hallacasCount)) {
-                        const h = Math.max(0, Math.trunc(old.hallacasCount));
-                        state.counters.hallacas.count = h;
-                        state.counters.hallacas.initial = h;
-                    }
-                    if (typeof old.bollosInitial === 'number' && Number.isFinite(old.bollosInitial)) {
-                        state.counters.bollos.initial = Math.max(0, Math.trunc(old.bollosInitial));
-                    }
-                    if (typeof old.bollosCount === 'number' && Number.isFinite(old.bollosCount)) {
-                        state.counters.bollos.count = Math.max(0, Math.trunc(old.bollosCount));
-                    }
-                    if (Array.isArray(old.intervals)) {
-                        state.counters.bollos.intervals = old.intervals.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
-                    }
-                    if (old.layoutMode === 'horizontal' || old.layoutMode === 'vertical') {
-                        state.layoutMode = old.layoutMode;
-                    }
-                    saveState();
                 }
             } catch (err) {
                 console.error('Error cargando estado:', err);
@@ -1736,8 +1772,14 @@
             bollosSummaryDisplay.textContent = bCount;
             totalDisplay.textContent = hCount + bCount;
 
-            cardHallacas.classList.toggle('is-active', state.activeMode === 'hallacas');
-            cardBollos.classList.toggle('is-active', state.activeMode === 'bollos');
+            const isHallacas = state.activeMode === 'hallacas';
+            tabHallacas.classList.toggle('is-active', isHallacas);
+            tabHallacas.setAttribute('aria-selected', String(isHallacas));
+            tabBollos.classList.toggle('is-active', !isHallacas);
+            tabBollos.setAttribute('aria-selected', String(!isHallacas));
+
+            cardHallacas.classList.toggle('is-active', isHallacas);
+            cardBollos.classList.toggle('is-active', !isHallacas);
 
             activeModeLabel.textContent = L.plural;
             mainCountDisplay.textContent = c.count;
@@ -2149,6 +2191,8 @@
         btnShare.addEventListener('click', shareSummary);
         btnOrientation.addEventListener('click', toggleOrientation);
 
+        tabHallacas.addEventListener('click', () => switchMode('hallacas'));
+        tabBollos.addEventListener('click', () => switchMode('bollos'));
         cardHallacas.addEventListener('click', () => switchMode('hallacas'));
         cardBollos.addEventListener('click', () => switchMode('bollos'));
         btnEditHallacas.addEventListener('click', (e) => openEditModal('hallacas', e));
