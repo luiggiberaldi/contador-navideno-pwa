@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hallacas">
-    <title>Hallacas y Bollos — Contador Navideño v2.1</title>
+    <title>Hallacas y Bollos — Contador Navideño v2.2</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -651,6 +651,316 @@
             text-overflow: ellipsis;
         }
 
+        /* Tarjeta de Presupuesto y Precio por Unidad */
+        .budget-card {
+            width: 100%;
+            padding: 8px 11px;
+            border-radius: 13px;
+            background: rgba(6, 44, 31, 0.78);
+            border: 1px solid rgba(251, 191, 36, 0.34);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+
+        .budget-card:active {
+            transform: scale(0.98);
+        }
+
+        .budget-card.has-budget {
+            background: linear-gradient(135deg, rgba(6, 56, 38, 0.88), rgba(120, 53, 15, 0.34));
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .budget-main-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .budget-spent {
+            font-size: 11px;
+            font-weight: 700;
+            color: #d1fae5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .budget-unit-price {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #fcd34d;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .budget-sub {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .app-shell.is-horizontal .budget-card {
+            padding: 6px 9px;
+        }
+
+        .app-shell.is-horizontal .budget-unit-price {
+            font-size: 0.82rem;
+        }
+
+        .currency-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .currency-btn {
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(6, 78, 59, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #d1fae5;
+            font-size: 0.8rem;
+            font-weight: 800;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .currency-btn.is-active {
+            background: #f59e0b;
+            border-color: #fde68a;
+            color: #052e16;
+        }
+
+        /* Modal completo de Presupuesto e Ingredientes */
+        .modal-card.modal-tall {
+            max-width: 420px;
+            max-height: 88dvh;
+            padding: 14px;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .modal-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .modal-head-row .modal-title {
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .modal-close-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: rgba(6, 78, 59, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #d1fae5;
+            font-size: 16px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .costs-scroll {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 2px;
+        }
+
+        .costs-summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .costs-kpi {
+            background: rgba(6, 78, 59, 0.55);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 12px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .costs-kpi-label {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .costs-kpi-val {
+            display: block;
+            margin-top: 2px;
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #fcd34d;
+        }
+
+        .costs-section {
+            background: rgba(4, 34, 24, 0.72);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            border-radius: 12px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .costs-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .costs-section-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fde68a;
+        }
+
+        .costs-inline-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .costs-field-label {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .costs-input,
+        .costs-select {
+            width: 100%;
+            padding: 7px 8px;
+            border-radius: 9px;
+            background: rgba(6, 78, 59, 0.78);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            color: #fef3c7;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .costs-input:focus,
+        .costs-select:focus {
+            border-color: #fbbf24;
+        }
+
+        .costs-select option {
+            background: #06281c;
+            color: #fef3c7;
+        }
+
+        .btn-mini-pill {
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            color: #fde68a;
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+
+        .btn-mini-pill:active {
+            transform: scale(0.95);
+        }
+
+        .ingredient-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ingredient-card {
+            background: rgba(6, 56, 38, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            border-radius: 11px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ingredient-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ingredient-name {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .btn-del-ing {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(127, 29, 29, 0.65);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+            font-size: 13px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .ingredient-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.8fr 1fr 1fr;
+            gap: 5px;
+        }
+
+        .ingredient-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(16, 185, 129, 0.2);
+            font-size: 11px;
+            font-weight: 700;
+            color: #a7f3d0;
+        }
+
+        .ingredient-per-unit {
+            color: #fcd34d;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .empty-ing-hint {
+            margin: 0;
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 6px 4px;
+        }
+
         /* Controles: Pausar | -1 | Reiniciar */
         .controls-row {
             display: grid;
@@ -1040,7 +1350,7 @@
                     </svg>
                     <div class="brand-text">
                         <h1 class="header-title">Hallacas y Bollos</h1>
-                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.1 Sin Internet</p>
+                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.2 Sin Internet</p>
                     </div>
                 </div>
 
@@ -1193,6 +1503,15 @@
                         </div>
                     </div>
 
+                    <!-- Tarjeta de Presupuesto y Costo por Unidad -->
+                    <button id="btn-costs" type="button" class="budget-card" aria-label="Abrir presupuesto y materiales">
+                        <div class="budget-main-row">
+                            <span id="budget-spent-text" class="budget-spent tabular">💰 Presupuesto y materiales</span>
+                            <span id="budget-unit-text" class="budget-unit-price tabular">Configurar</span>
+                        </div>
+                        <span id="budget-sub-text" class="budget-sub">Toca para poner cuánto gastaste y ver costo por hallaca</span>
+                    </button>
+
                     <!-- Controles: Pausar | -1 | Reiniciar -->
                     <div class="controls-row">
                         <button id="btn-pause" type="button" class="ctrl-btn" disabled aria-label="Pausar medición" aria-pressed="false">
@@ -1274,6 +1593,69 @@
                 </div>
             </div>
 
+            <!-- Modal Presupuesto y Materiales por Hallaca -->
+            <div id="costs-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="costs-modal-title">
+                <div class="modal-card modal-tall">
+                    <div class="modal-head-row">
+                        <h2 id="costs-modal-title" class="modal-title">💰 Presupuesto y Materiales</h2>
+                        <button id="btn-close-costs" type="button" class="modal-close-btn" aria-label="Cerrar">✕</button>
+                    </div>
+
+                    <div class="costs-scroll">
+                        <!-- Resumen en vivo -->
+                        <div class="costs-summary-grid">
+                            <div class="costs-kpi">
+                                <span class="costs-kpi-label">Gasto real usado</span>
+                                <span id="costs-total-kpi" class="costs-kpi-val tabular">$0.00</span>
+                            </div>
+                            <div class="costs-kpi">
+                                <span id="costs-unit-kpi-label" class="costs-kpi-label">Precio por hallaca</span>
+                                <span id="costs-unit-kpi" class="costs-kpi-val tabular">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Configuración: Moneda + Qué dividir + Presupuesto rápido -->
+                        <div class="costs-section">
+                            <div class="costs-inline-row">
+                                <div>
+                                    <span class="costs-field-label">Moneda</span>
+                                    <div class="currency-switcher">
+                                        <button id="btn-curr-usd" type="button" class="currency-btn is-active">$ USD</button>
+                                        <button id="btn-curr-bs" type="button" class="currency-btn">Bs</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="costs-field-label">Dividir gasto entre</span>
+                                    <div class="currency-switcher">
+                                        <button id="btn-div-hallacas" type="button" class="currency-btn is-active">Hallacas</button>
+                                        <button id="btn-div-total" type="button" class="currency-btn">Total</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="budget-quick-input" class="costs-field-label">Presupuesto total rápido (si no pones precio a cada ingrediente)</label>
+                                <input id="budget-quick-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej: 120" class="costs-input tabular" />
+                            </div>
+                        </div>
+
+                        <!-- Lista de ingredientes y cantidades -->
+                        <div class="costs-section">
+                            <div class="costs-section-head">
+                                <span class="costs-section-title">Ingredientes (Compré − Sobró)</span>
+                                <div style="display:flex;gap:5px;">
+                                    <button id="btn-load-typical" type="button" class="btn-mini-pill">✨ Lista típica</button>
+                                    <button id="btn-add-ing" type="button" class="btn-mini-pill">+ Agregar</button>
+                                </div>
+                            </div>
+                            <div id="ingredient-list" class="ingredient-list"></div>
+                        </div>
+                    </div>
+
+                    <button id="btn-done-costs" type="button" class="modal-btn primary" style="width:100%;">Listo</button>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -1303,6 +1685,10 @@
             activeMode: 'hallacas', // 'hallacas' | 'bollos'
             layoutMode: 'vertical',
             soundEnabled: false,
+            budget: 0,
+            currency: '$', // '$' | 'Bs'
+            divideBy: 'hallacas', // 'hallacas' | 'total'
+            ingredients: [],
             counters: {
                 hallacas: createCounterState(0, 0),
                 bollos: createCounterState(0, 0)
@@ -1366,6 +1752,11 @@
         const rateDisplay = document.getElementById('rate-display');
         const activeTimeDisplay = document.getElementById('active-time-display');
 
+        const btnCosts = document.getElementById('btn-costs');
+        const budgetSpentText = document.getElementById('budget-spent-text');
+        const budgetUnitText = document.getElementById('budget-unit-text');
+        const budgetSubText = document.getElementById('budget-sub-text');
+
         const btnPause = document.getElementById('btn-pause');
         const btnPauseText = document.getElementById('btn-pause-text');
         const iconPause = document.getElementById('icon-pause');
@@ -1390,6 +1781,21 @@
         const goalModalTitle = document.getElementById('goal-modal-title');
         const goalInput = document.getElementById('goal-input');
         const btnCancelGoal = document.getElementById('btn-cancel-goal');
+
+        const costsModal = document.getElementById('costs-modal');
+        const btnCloseCosts = document.getElementById('btn-close-costs');
+        const btnDoneCosts = document.getElementById('btn-done-costs');
+        const costsTotalKpi = document.getElementById('costs-total-kpi');
+        const costsUnitKpiLabel = document.getElementById('costs-unit-kpi-label');
+        const costsUnitKpi = document.getElementById('costs-unit-kpi');
+        const btnCurrUsd = document.getElementById('btn-curr-usd');
+        const btnCurrBs = document.getElementById('btn-curr-bs');
+        const btnDivHallacas = document.getElementById('btn-div-hallacas');
+        const btnDivTotal = document.getElementById('btn-div-total');
+        const budgetQuickInput = document.getElementById('budget-quick-input');
+        const btnLoadTypical = document.getElementById('btn-load-typical');
+        const btnAddIng = document.getElementById('btn-add-ing');
+        const ingredientListEl = document.getElementById('ingredient-list');
 
         const installModal = document.getElementById('install-modal');
         const installModalDesc = document.getElementById('install-modal-desc');
@@ -1530,6 +1936,28 @@
                         state.layoutMode = data.layoutMode;
                     }
                     state.soundEnabled = Boolean(data.soundEnabled);
+                    if (typeof data.budget === 'number' && Number.isFinite(data.budget) && data.budget >= 0) {
+                        state.budget = data.budget;
+                    }
+                    if (data.currency === '$' || data.currency === 'Bs') {
+                        state.currency = data.currency;
+                    }
+                    if (data.divideBy === 'hallacas' || data.divideBy === 'total') {
+                        state.divideBy = data.divideBy;
+                    }
+                    if (Array.isArray(data.ingredients)) {
+                        const validUnits = ['kg', 'g', 'L', 'ml', 'und', 'paq'];
+                        state.ingredients = data.ingredients
+                            .filter((item) => item && typeof item === 'object')
+                            .map((item) => ({
+                                id: String(item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+                                name: String(item.name || '').slice(0, 60),
+                                bought: Number.isFinite(Number(item.bought)) ? Math.max(0, Number(item.bought)) : 0,
+                                leftover: Number.isFinite(Number(item.leftover)) ? Math.max(0, Number(item.leftover)) : 0,
+                                unit: validUnits.includes(item.unit) ? item.unit : 'kg',
+                                cost: Number.isFinite(Number(item.cost)) ? Math.max(0, Number(item.cost)) : 0
+                            }));
+                    }
                     if (data.counters) {
                         state.counters.hallacas = sanitizeCounter(data.counters.hallacas, 0, 0);
                         state.counters.bollos = sanitizeCounter(data.counters.bollos, 0, 0);
@@ -1801,6 +2229,7 @@
             }
 
             updateGoalUI();
+            updateBudgetUI();
             updateLiveTimer();
         }
 
@@ -2089,7 +2518,24 @@
                 statsLine = `\n⏱ Promedio (${L.lowerPlural}): ${formatDuration(avgMs)} (${perHour}/hora)\n🕒 Tiempo activo: ${formatClockShort(totalMs)}`;
             }
 
-            const text = `🎄 Resumen Navideño 🇻🇪\n• Hallacas: ${h.count}\n• Bollos: ${b.count}\n• Total general: ${total}${statsLine}`;
+            const metrics = getCostMetrics();
+            let costsLine = '';
+            if (metrics.totalSpent > 0) {
+                const unitCostStr = metrics.divisor > 0
+                    ? `${formatMoney(metrics.costPerUnit)} / ${metrics.unitLabel}`
+                    : 'sin unidades aún';
+                costsLine += `\n💰 Gasto usado: ${formatMoney(metrics.totalSpent)} (${unitCostStr})`;
+            }
+            const usedIngredients = state.ingredients.filter((ing) => ing.name.trim() && Math.max(0, ing.bought - ing.leftover) > 0);
+            if (usedIngredients.length > 0 && metrics.divisor > 0) {
+                costsLine += `\n📋 Materiales por ${metrics.unitLabel}:`;
+                usedIngredients.forEach((ing) => {
+                    const used = Math.max(0, ing.bought - ing.leftover);
+                    costsLine += `\n  - ${ing.name.trim()}: ${formatQtyPerUnit(used / metrics.divisor, ing.unit)}`;
+                });
+            }
+
+            const text = `🎄 Resumen Navideño 🇻🇪\n• Hallacas: ${h.count}\n• Bollos: ${b.count}\n• Total general: ${total}${statsLine}${costsLine}`;
 
             try {
                 if (navigator.share) {
@@ -2107,6 +2553,293 @@
             } catch (_) {
                 showToast(`Total: ${total} (${h.count} hallacas + ${b.count} bollos)`);
             }
+        }
+
+        // =========================================================
+        // PRESUPUESTO Y MATERIALES POR HALLACA (MÉTODO EXACTO)
+        // =========================================================
+        const TYPICAL_HALLACA_INGREDIENTS = [
+            { name: 'Harina de maíz', unit: 'kg' },
+            { name: 'Carne de res', unit: 'kg' },
+            { name: 'Cochino / Cerdo', unit: 'kg' },
+            { name: 'Pollo / Gallina', unit: 'kg' },
+            { name: 'Hojas de plátano', unit: 'kg' },
+            { name: 'Aceite onotado', unit: 'L' },
+            { name: 'Aceitunas', unit: 'g' },
+            { name: 'Pasas', unit: 'g' },
+            { name: 'Alcaparras', unit: 'g' },
+            { name: 'Pabilo', unit: 'und' }
+        ];
+
+        function formatMoney(amount) {
+            const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+            const num = safe.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return state.currency === 'Bs' ? `Bs ${num}` : `$${num}`;
+        }
+
+        function formatNumberClean(val, maxDec = 2) {
+            if (!Number.isFinite(val)) return '0';
+            return Number(val.toFixed(maxDec)).toString();
+        }
+
+        function formatQtyPerUnit(perUnit, unit) {
+            if (!Number.isFinite(perUnit) || perUnit <= 0) return `0 ${unit}`;
+            if (unit === 'kg' && perUnit < 1) {
+                return `${formatNumberClean(perUnit * 1000, 1)} g`;
+            }
+            if (unit === 'L' && perUnit < 1) {
+                return `${formatNumberClean(perUnit * 1000, 1)} ml`;
+            }
+            return `${formatNumberClean(perUnit, 2)} ${unit}`;
+        }
+
+        function getIngredientUsed(ing) {
+            const bought = Math.max(0, Number(ing.bought) || 0);
+            const leftover = Math.max(0, Number(ing.leftover) || 0);
+            return Math.max(0, bought - leftover);
+        }
+
+        function getIngredientUsedCost(ing) {
+            const cost = Math.max(0, Number(ing.cost) || 0);
+            if (cost <= 0) return 0;
+            const bought = Math.max(0, Number(ing.bought) || 0);
+            if (bought <= 0) return cost;
+            const used = getIngredientUsed(ing);
+            return cost * (used / bought);
+        }
+
+        function getCostMetrics() {
+            const hCount = state.counters.hallacas.count;
+            const bCount = state.counters.bollos.count;
+            const divisor = state.divideBy === 'total' ? (hCount + bCount) : hCount;
+            const unitLabel = state.divideBy === 'total' ? 'pieza' : 'hallaca';
+
+            const ingCostSum = state.ingredients.reduce((acc, ing) => acc + getIngredientUsedCost(ing), 0);
+            const hasIngCosts = state.ingredients.some((ing) => (Number(ing.cost) || 0) > 0);
+            const totalSpent = hasIngCosts ? ingCostSum : Math.max(0, Number(state.budget) || 0);
+            const costPerUnit = divisor > 0 ? totalSpent / divisor : 0;
+            const activeIngredients = state.ingredients.filter((ing) => getIngredientUsed(ing) > 0).length;
+
+            return {
+                divisor,
+                unitLabel,
+                hasIngCosts,
+                totalSpent,
+                costPerUnit,
+                activeIngredients
+            };
+        }
+
+        function updateBudgetUI() {
+            const m = getCostMetrics();
+            const hasAnyData = m.totalSpent > 0 || state.ingredients.length > 0;
+
+            btnCosts.classList.toggle('has-budget', hasAnyData);
+
+            if (!hasAnyData) {
+                budgetSpentText.textContent = '💰 Presupuesto y materiales';
+                budgetUnitText.textContent = 'Configurar';
+                budgetSubText.textContent = 'Toca para poner cuánto gastaste y ver costo por hallaca';
+            } else {
+                budgetSpentText.textContent = m.totalSpent > 0
+                    ? `💰 Gasto: ${formatMoney(m.totalSpent)}`
+                    : '💰 Presupuesto: sin monto';
+
+                if (m.totalSpent > 0 && m.divisor > 0) {
+                    budgetUnitText.textContent = `${formatMoney(m.costPerUnit)} / ${m.unitLabel}`;
+                } else if (m.totalSpent > 0) {
+                    budgetUnitText.textContent = `Suma ${m.unitLabel}s`;
+                } else {
+                    budgetUnitText.textContent = `${m.activeIngredients} mat.`;
+                }
+
+                if (state.ingredients.length > 0) {
+                    budgetSubText.textContent = `📋 ${state.ingredients.length} materiales · Toca para ver gasto por ${m.unitLabel}`;
+                } else {
+                    budgetSubText.textContent = `Toca para editar presupuesto o agregar ingredientes`;
+                }
+            }
+
+            // Actualizar KPIs dentro del modal si está abierto
+            costsTotalKpi.textContent = formatMoney(m.totalSpent);
+            costsUnitKpiLabel.textContent = `Precio por ${m.unitLabel}`;
+            costsUnitKpi.textContent = m.totalSpent > 0 && m.divisor > 0
+                ? formatMoney(m.costPerUnit)
+                : '--';
+
+            btnCurrUsd.classList.toggle('is-active', state.currency === '$');
+            btnCurrBs.classList.toggle('is-active', state.currency === 'Bs');
+            btnDivHallacas.classList.toggle('is-active', state.divideBy === 'hallacas');
+            btnDivTotal.classList.toggle('is-active', state.divideBy === 'total');
+
+            if (!costsModal.classList.contains('hidden')) {
+                updateIngredientResultRows();
+            }
+        }
+
+        function updateIngredientResultRows() {
+            const m = getCostMetrics();
+            state.ingredients.forEach((ing) => {
+                const row = ingredientListEl.querySelector(`[data-ing-result="${ing.id}"]`);
+                if (!row) return;
+                const used = getIngredientUsed(ing);
+                const usedCost = getIngredientUsedCost(ing);
+                const leftEl = row.querySelector('.ing-used-text');
+                const rightEl = row.querySelector('.ingredient-per-unit');
+
+                if (used <= 0) {
+                    leftEl.textContent = 'Pon cuánto compraste arriba';
+                    rightEl.textContent = '--';
+                    return;
+                }
+
+                leftEl.textContent = `Usado: ${formatNumberClean(used, 2)} ${ing.unit}`;
+                if (m.divisor > 0) {
+                    const qtyPart = `${formatQtyPerUnit(used / m.divisor, ing.unit)}/${m.unitLabel}`;
+                    const costPart = usedCost > 0 ? ` · ${formatMoney(usedCost / m.divisor)}` : '';
+                    rightEl.textContent = `${qtyPart}${costPart}`;
+                } else {
+                    rightEl.textContent = `Suma ${m.unitLabel}s`;
+                }
+            });
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        }
+
+        function renderIngredientsList() {
+            if (state.ingredients.length === 0) {
+                ingredientListEl.innerHTML = '<p class="empty-ing-hint">Aún no hay materiales. Toca <strong>✨ Lista típica</strong> para cargar los ingredientes de hallacas o <strong>+ Agregar</strong>.</p>';
+                return;
+            }
+
+            ingredientListEl.innerHTML = state.ingredients.map((ing) => `
+                <div class="ingredient-card" data-ing-id="${ing.id}">
+                    <div class="ingredient-top">
+                        <input type="text" class="costs-input ingredient-name" data-field="name" value="${escapeAttr(ing.name)}" placeholder="Ej: Harina de maíz" aria-label="Nombre del ingrediente" />
+                        <button type="button" class="btn-del-ing" data-action="delete" aria-label="Eliminar ingrediente">✕</button>
+                    </div>
+                    <div class="ingredient-grid">
+                        <div>
+                            <span class="costs-field-label">Compré</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="bought" value="${ing.bought || ''}" placeholder="0" />
+                        </div>
+                        <div>
+                            <span class="costs-field-label">Und</span>
+                            <select class="costs-select" data-field="unit" aria-label="Unidad">
+                                ${['kg', 'g', 'L', 'ml', 'und', 'paq'].map((u) => `<option value="${u}" ${ing.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <span class="costs-field-label">Sobró</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="leftover" value="${ing.leftover || ''}" placeholder="0" />
+                        </div>
+                        <div>
+                            <span class="costs-field-label">Costo (${state.currency})</span>
+                            <input type="number" min="0" step="0.01" inputmode="decimal" class="costs-input tabular" data-field="cost" value="${ing.cost || ''}" placeholder="0" />
+                        </div>
+                    </div>
+                    <div class="ingredient-result" data-ing-result="${ing.id}">
+                        <span class="ing-used-text tabular"></span>
+                        <span class="ingredient-per-unit tabular"></span>
+                    </div>
+                </div>
+            `).join('');
+
+            updateIngredientResultRows();
+        }
+
+        function openCostsModal() {
+            vibrate(12);
+            cancelConfirmations();
+            budgetQuickInput.value = state.budget > 0 ? state.budget : '';
+            renderIngredientsList();
+            costsModal.classList.remove('hidden');
+            updateBudgetUI();
+        }
+
+        function closeCostsModal() {
+            costsModal.classList.add('hidden');
+            updateBudgetUI();
+        }
+
+        function addIngredient(preset = null) {
+            vibrate(10);
+            state.ingredients.push({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                name: preset ? preset.name : '',
+                bought: 0,
+                leftover: 0,
+                unit: preset ? preset.unit : 'kg',
+                cost: 0
+            });
+            saveState();
+            renderIngredientsList();
+            updateBudgetUI();
+            if (!preset) {
+                const inputs = ingredientListEl.querySelectorAll('.ingredient-name');
+                if (inputs.length > 0) inputs[inputs.length - 1].focus();
+            }
+        }
+
+        function loadTypicalIngredients() {
+            vibrate(15);
+            const existingNames = new Set(state.ingredients.map((i) => i.name.trim().toLowerCase()));
+            let added = 0;
+            TYPICAL_HALLACA_INGREDIENTS.forEach((item) => {
+                if (!existingNames.has(item.name.toLowerCase())) {
+                    state.ingredients.push({
+                        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        name: item.name,
+                        bought: 0,
+                        leftover: 0,
+                        unit: item.unit,
+                        cost: 0
+                    });
+                    added += 1;
+                }
+            });
+            saveState();
+            renderIngredientsList();
+            updateBudgetUI();
+            showToast(added > 0 ? `✨ Se agregaron ${added} ingredientes típicos` : 'Ya tienes la lista típica cargada');
+        }
+
+        function handleIngredientInput(event) {
+            const card = event.target.closest('.ingredient-card');
+            if (!card) return;
+            const id = card.getAttribute('data-ing-id');
+            const field = event.target.getAttribute('data-field');
+            if (!id || !field) return;
+
+            const ing = state.ingredients.find((item) => item.id === id);
+            if (!ing) return;
+
+            if (field === 'name') {
+                ing.name = event.target.value;
+            } else if (field === 'unit') {
+                ing.unit = event.target.value;
+            } else {
+                const parsed = parseFloat(event.target.value);
+                ing[field] = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+            }
+
+            saveState();
+            updateBudgetUI();
+        }
+
+        function handleIngredientClick(event) {
+            const delBtn = event.target.closest('[data-action="delete"]');
+            if (!delBtn) return;
+            const card = delBtn.closest('.ingredient-card');
+            if (!card) return;
+            const id = card.getAttribute('data-ing-id');
+            vibrate(12);
+            state.ingredients = state.ingredients.filter((item) => item.id !== id);
+            saveState();
+            renderIngredientsList();
+            updateBudgetUI();
         }
 
         // =========================================================
@@ -2212,6 +2945,49 @@
         btnCancelEdit.addEventListener('click', closeEditModal);
         editForm.addEventListener('submit', saveEdit);
         editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+
+        btnCosts.addEventListener('click', openCostsModal);
+        btnCloseCosts.addEventListener('click', closeCostsModal);
+        btnDoneCosts.addEventListener('click', closeCostsModal);
+        costsModal.addEventListener('click', (e) => { if (e.target === costsModal) closeCostsModal(); });
+
+        btnCurrUsd.addEventListener('click', () => {
+            vibrate(10);
+            state.currency = '$';
+            saveState();
+            renderIngredientsList();
+            updateBudgetUI();
+        });
+        btnCurrBs.addEventListener('click', () => {
+            vibrate(10);
+            state.currency = 'Bs';
+            saveState();
+            renderIngredientsList();
+            updateBudgetUI();
+        });
+        btnDivHallacas.addEventListener('click', () => {
+            vibrate(10);
+            state.divideBy = 'hallacas';
+            saveState();
+            updateBudgetUI();
+        });
+        btnDivTotal.addEventListener('click', () => {
+            vibrate(10);
+            state.divideBy = 'total';
+            saveState();
+            updateBudgetUI();
+        });
+        budgetQuickInput.addEventListener('input', () => {
+            const parsed = parseFloat(budgetQuickInput.value);
+            state.budget = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+            saveState();
+            updateBudgetUI();
+        });
+        btnLoadTypical.addEventListener('click', loadTypicalIngredients);
+        btnAddIng.addEventListener('click', () => addIngredient());
+        ingredientListEl.addEventListener('input', handleIngredientInput);
+        ingredientListEl.addEventListener('change', handleIngredientInput);
+        ingredientListEl.addEventListener('click', handleIngredientClick);
 
         window.addEventListener('resize', applyLayoutMode);
         window.addEventListener('orientationchange', applyLayoutMode);
