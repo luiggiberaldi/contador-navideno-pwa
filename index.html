@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Hallacas">
-    <title>Hallacas y Bollos — Contador Navideño v2.3</title>
+    <title>Hallacas y Bollos — Contador Navideño v2.4</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -541,34 +541,67 @@
             transition: width 0.25s ease;
         }
 
-        /* Botón principal +1 */
-        .btn-main-add {
+        /* Botones principales directos: +1 Hallaca | +1 Bollo */
+        .dual-add-row {
             flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
             width: 100%;
-            padding: 14px 18px;
+        }
+
+        .btn-main-add {
+            width: 100%;
+            padding: 12px 10px;
             border-radius: 16px;
-            background: linear-gradient(90deg, #b91c1c 0%, #dc2626 52%, #d97706 100%);
-            border: 1px solid rgba(252, 211, 77, 0.42);
+            background: linear-gradient(135deg, #b91c1c 0%, #dc2626 58%, #d97706 100%);
+            border: 1px solid rgba(252, 211, 77, 0.48);
             color: #ffffff;
-            font-size: 1.12rem;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-            box-shadow: 0 8px 20px rgba(69, 10, 10, 0.55);
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.01em;
+            box-shadow: 0 7px 18px rgba(69, 10, 10, 0.5);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            transition: transform 0.1s ease;
+            gap: 2px;
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-main-add.bollo-btn {
+            background: linear-gradient(135deg, #047857 0%, #059669 58%, #d97706 100%);
+            border-color: rgba(167, 243, 208, 0.5);
+            box-shadow: 0 7px 18px rgba(2, 44, 34, 0.55);
         }
 
         .btn-main-add:active {
-            transform: scale(0.97);
+            transform: scale(0.96);
         }
 
-        .btn-main-add svg {
-            width: 24px;
-            height: 24px;
-            flex-shrink: 0;
+        .btn-add-top {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 1.02rem;
+            font-weight: 900;
+            line-height: 1.15;
+        }
+
+        .btn-add-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(254, 243, 199, 0.9);
+            line-height: 1.1;
+        }
+
+        .app-shell.is-horizontal .btn-main-add {
+            padding: 9px 8px;
+        }
+
+        .app-shell.is-horizontal .btn-add-top {
+            font-size: 0.92rem;
         }
 
         /* =========================================================
@@ -1606,7 +1639,7 @@
                     </svg>
                     <div class="brand-text">
                         <h1 class="header-title">Hallacas y Bollos</h1>
-                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.3 Sin Internet</p>
+                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.4 Sin Internet</p>
                     </div>
                 </div>
 
@@ -1721,13 +1754,17 @@
                         </button>
                     </div>
 
-                    <!-- Botón gigante +1 -->
-                    <button id="btn-increment" type="button" class="btn-main-add" aria-label="Sumar 1">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                        </svg>
-                        <span id="btn-increment-text">Sumar 1 Hallaca</span>
-                    </button>
+                    <!-- Botones directos +1 Hallaca y +1 Bollo -->
+                    <div class="dual-add-row">
+                        <button id="btn-inc-hallacas" type="button" class="btn-main-add" aria-label="Sumar 1 Hallaca">
+                            <span class="btn-add-top"><span>+1 🫔</span><span>Hallaca</span></span>
+                            <span id="btn-hallacas-sub" class="btn-add-sub tabular">Llevas 0</span>
+                        </button>
+                        <button id="btn-inc-bollos" type="button" class="btn-main-add bollo-btn" aria-label="Sumar 1 Bollo">
+                            <span class="btn-add-top"><span>+1 🌽</span><span>Bollo</span></span>
+                            <span id="btn-bollos-sub" class="btn-add-sub tabular">Llevas 0</span>
+                        </button>
+                    </div>
                 </section>
 
                 <!-- COLUMNA DERECHA -->
@@ -2051,8 +2088,10 @@
         const goalTrack = document.getElementById('goal-track');
         const goalFill = document.getElementById('goal-fill');
 
-        const btnIncrement = document.getElementById('btn-increment');
-        const btnIncrementText = document.getElementById('btn-increment-text');
+        const btnIncHallacas = document.getElementById('btn-inc-hallacas');
+        const btnIncBollos = document.getElementById('btn-inc-bollos');
+        const btnHallacasSub = document.getElementById('btn-hallacas-sub');
+        const btnBollosSub = document.getElementById('btn-bollos-sub');
 
         const avgLabel = document.getElementById('avg-label');
         const pausedBadge = document.getElementById('paused-badge');
@@ -2540,7 +2579,8 @@
 
             activeModeLabel.textContent = L.plural;
             mainCountDisplay.textContent = c.count;
-            btnIncrementText.textContent = `Sumar 1 ${L.singular}`;
+            btnHallacasSub.textContent = `Llevas ${hCount}`;
+            btnBollosSub.textContent = `Llevas ${bCount}`;
             avgLabel.textContent = `Tiempo promedio por ${L.lowerSingular}`;
             initialFormLabel.textContent = `Inicio ${L.lowerPlural}`;
 
@@ -2643,9 +2683,13 @@
             refreshAllUI('animate-reset');
         }
 
-        function handleIncrement() {
+        function handleIncrement(targetMode) {
             vibrate(18);
             cancelConfirmations();
+
+            if (targetMode === 'hallacas' || targetMode === 'bollos') {
+                state.activeMode = targetMode;
+            }
 
             const c = getActive();
             const now = Date.now();
@@ -2685,9 +2729,7 @@
             }
 
             saveState();
-            updateDisplay('animate-inc');
-            updatePauseUI();
-            updateStatsDisplay();
+            refreshAllUI('animate-inc');
         }
 
         function handleDecrement() {
@@ -3360,7 +3402,8 @@
         btnEditHallacas.addEventListener('click', (e) => openEditModal('hallacas', e));
         btnEditBollos.addEventListener('click', (e) => openEditModal('bollos', e));
 
-        btnIncrement.addEventListener('click', handleIncrement);
+        btnIncHallacas.addEventListener('click', () => handleIncrement('hallacas'));
+        btnIncBollos.addEventListener('click', () => handleIncrement('bollos'));
         btnDecrement.addEventListener('click', handleDecrement);
         btnPause.addEventListener('click', togglePause);
         btnReset.addEventListener('click', handleReset);
