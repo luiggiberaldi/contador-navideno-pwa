@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#071912">
+    <meta name="description" content="Contador navideño venezolano para jornadas de hallacas y bollos: tiempos, ritmo, meta y modo 100% sin internet.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Hallacas">
+    <title>Hallacas y Bollos — Contador Navideño v2.0</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <style>
+        /* =========================================================
+           CONTADOR NAVIDEÑO VENEZOLANO v2.0 — 100% SIN INTERNET
+           ========================================================= */
+        :root {
+            --bg-deep: #071912;
+            --bg-card: rgba(6, 44, 31, 0.78);
+            --bg-card-strong: rgba(5, 36, 25, 0.92);
+            --border-emerald: rgba(16, 185, 129, 0.34);
+            --border-amber: rgba(251, 191, 36, 0.42);
+            --text-cream: #fef3c7;
+            --text-amber: #fcd34d;
+            --text-emerald: #a7f3d0;
+            --text-muted: rgba(167, 243, 208, 0.72);
+            --red-main: #dc2626;
+            --red-dark: #991b1b;
+            --amber-main: #f59e0b;
+            --amber-deep: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: var(--bg-deep);
+            color: var(--text-cream);
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        input[type="number"] {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Fondo festivo navideño venezolano */
+        .festive-bg {
+            background:
+                radial-gradient(circle at 18% 12%, rgba(217, 119, 6, 0.24), transparent 45%),
+                radial-gradient(circle at 85% 88%, rgba(185, 28, 28, 0.28), transparent 52%),
+                linear-gradient(155deg, #061c14 0%, #0b2419 48%, #1c0c0e 100%);
+        }
+
+        /* =========================================================
+           CONTENEDOR PRINCIPAL Y ROTACIÓN REAL DE 90°
+           ========================================================= */
+        #app-stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #app-stage.is-rotated {
+            inset: auto;
+            top: 50%;
+            left: 50%;
+            width: 100vh;
+            width: 100dvh;
+            height: 100vw;
+            transform: translate(-50%, -50%) rotate(90deg);
+            padding: 0;
+        }
+
+        .app-shell {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =========================================================
+           GUIRNALDA DE LUCECITAS NAVIDEÑAS
+           ========================================================= */
+        .lights-bar {
+            flex-shrink: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 6px 14px;
+            background: linear-gradient(90deg, #022c22 0%, rgba(127, 29, 29, 0.9) 50%, #022c22 100%);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+        }
+
+        .light-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            animation: twinkle 2.1s ease-in-out infinite;
+        }
+        .light-dot.gold { background: #fcd34d; box-shadow: 0 0 8px #fcd34d; }
+        .light-dot.red { background: #f87171; box-shadow: 0 0 8px #f87171; }
+        .light-dot.green { background: #34d399; box-shadow: 0 0 8px #34d399; }
+        .light-dot:nth-child(2n) { animation-delay: 0.5s; }
+        .light-dot:nth-child(3n) { animation-delay: 1.05s; }
+
+        /* =========================================================
+           CABECERA CON BOTÓN DE INSTALAR Y ACCIONES RÁPIDAS
+           ========================================================= */
+        .app-header {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px 10px 4px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 20px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: clamp(0.74rem, 3.1vw, 0.94rem);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: #fde68a;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-subtitle {
+            margin: 0;
+            font-size: clamp(0.56rem, 2.2vw, 0.66rem);
+            font-weight: 600;
+            color: rgba(110, 231, 183, 0.86);
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 30px;
+            padding: 0 7px;
+            border-radius: 9px;
+            background: rgba(6, 78, 59, 0.65);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #d1fae5;
+            font-size: 10.5px;
+            font-weight: 700;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.93);
+        }
+
+        .icon-btn.is-on {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+        }
+
+        .icon-btn.install-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: 1px solid rgba(254, 243, 199, 0.55);
+            color: #052e16;
+            font-weight: 800;
+            padding: 0 8px;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+        }
+
+        .icon-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           CUERPO ADAPTATIVO: VERTICAL (1 col) vs HORIZONTAL (2 cols)
+           ========================================================= */
+        .content-grid {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr auto;
+            gap: 8px;
+            padding: 6px 12px 10px;
+        }
+
+        .col-left,
+        .col-right {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .col-left {
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .col-right {
+            justify-content: flex-end;
+            gap: 7px;
+        }
+
+        /* =========================================================
+           SELECTOR SUPERIOR: HALLACAS | BOLLOS | TOTAL GENERAL
+           ========================================================= */
+        .summary-strip {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .summary-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 7px 9px;
+            border-radius: 12px;
+            background: rgba(6, 44, 31, 0.78);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            text-align: left;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .summary-card.selectable:active {
+            transform: scale(0.97);
+        }
+
+        .summary-card.is-active {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(251, 191, 36, 0.75);
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.22);
+        }
+
+        .summary-card.total-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(153, 27, 27, 0.38));
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .summary-card.is-active .summary-label {
+            color: #fde68a;
+        }
+
+        .summary-card.total-card .summary-label {
+            color: rgba(253, 230, 138, 0.92);
+        }
+
+        .summary-value {
+            display: block;
+            font-size: 1.08rem;
+            font-weight: 900;
+            line-height: 1.15;
+            color: #ecfdf5;
+        }
+
+        .summary-card.total-card .summary-value {
+            color: #fcd34d;
+        }
+
+        .mini-edit-btn {
+            padding: 5px;
+            border-radius: 8px;
+            background: rgba(6, 95, 70, 0.6);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #a7f3d0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .mini-edit-btn:active {
+            transform: scale(0.9);
+        }
+
+        .mini-edit-btn svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* =========================================================
+           CONTADOR PRINCIPAL Y META
+           ========================================================= */
+        .counter-hero {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 2px;
+        }
+
+        .counter-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .counter-mode-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(252, 211, 77, 0.92);
+        }
+
+        .live-timer-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(6, 78, 59, 0.72);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #a7f3d0;
+        }
+
+        .live-timer-pill.is-paused {
+            background: rgba(245, 158, 11, 0.24);
+            border-color: rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+        }
+
+        .counter-number {
+            font-size: clamp(3.4rem, 12dvh, 5.8rem);
+            font-weight: 900;
+            line-height: 0.94;
+            letter-spacing: -0.03em;
+            color: #fef3c7;
+            text-shadow: 0 4px 18px rgba(245, 158, 11, 0.24);
+        }
+
+        .initial-pill {
+            margin: 2px 0 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: #a7f3d0;
+            background: rgba(6, 78, 59, 0.62);
+            border: 1px solid rgba(16, 185, 129, 0.34);
+            padding: 2px 11px;
+            border-radius: 999px;
+        }
+
+        /* Barra de Meta + Hora estimada */
+        .goal-box {
+            margin-top: 4px;
+            width: 100%;
+            max-width: 310px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            background: rgba(6, 44, 31, 0.68);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+            transition: transform 0.12s ease;
+        }
+
+        .goal-box:active {
+            transform: scale(0.98);
+        }
+
+        .goal-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #fde68a;
+        }
+
+        .goal-eta {
+            color: #6ee7b7;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .goal-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(2, 44, 34, 0.9);
+            overflow: hidden;
+        }
+
+        .goal-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #fbbf24);
+            transition: width 0.25s ease;
+        }
+
+        /* Botón principal +1 */
+        .btn-main-add {
+            flex-shrink: 0;
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: linear-gradient(90deg, #b91c1c 0%, #dc2626 52%, #d97706 100%);
+            border: 1px solid rgba(252, 211, 77, 0.42);
+            color: #ffffff;
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            box-shadow: 0 8px 20px rgba(69, 10, 10, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s ease;
+        }
+
+        .btn-main-add:active {
+            transform: scale(0.97);
+        }
+
+        .btn-main-add svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           TARJETA DE ESTADÍSTICAS Y CONTROLES
+           ========================================================= */
+        .stats-card {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid rgba(251, 191, 36, 0.26);
+            border-radius: 16px;
+            padding: 9px 10px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .stats-avg-block {
+            text-align: center;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(6, 95, 70, 0.65);
+        }
+
+        .stats-avg-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+
+        .stats-label {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .paused-badge {
+            padding: 1px 7px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.24);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+        }
+
+        .avg-value {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #fcd34d;
+            line-height: 1.12;
+        }
+
+        .stats-subgrid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr 1fr;
+            gap: 4px;
+            padding-top: 7px;
+            text-align: center;
+        }
+
+        .stats-cell {
+            min-width: 0;
+        }
+
+        .stats-cell + .stats-cell {
+            border-left: 1px solid rgba(6, 95, 70, 0.65);
+        }
+
+        .stats-cell-val {
+            margin: 2px 0 0;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #fef3c7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Controles: Pausar | -1 | Reiniciar */
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 7px;
+            width: 100%;
+        }
+
+        .ctrl-btn {
+            padding: 11px 6px;
+            border-radius: 12px;
+            background: rgba(6, 78, 59, 0.72);
+            border: 1px solid rgba(16, 185, 129, 0.36);
+            color: #fef3c7;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.38;
+            pointer-events: none;
+        }
+
+        .ctrl-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .ctrl-btn.is-paused {
+            background: rgba(245, 158, 11, 0.28);
+            border-color: rgba(251, 191, 36, 0.72);
+            color: #fde68a;
+        }
+
+        .ctrl-btn.danger {
+            background: rgba(127, 29, 29, 0.62);
+            border-color: rgba(239, 68, 68, 0.42);
+            color: #fecaca;
+        }
+
+        .ctrl-btn.danger-confirm {
+            background: #dc2626;
+            border-color: #fcd34d;
+            color: #ffffff;
+        }
+
+        /* Valor inicial */
+        .initial-form {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(6, 44, 31, 0.65);
+            padding: 6px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .initial-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .initial-input {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 8px;
+            border-radius: 9px;
+            background: rgba(6, 78, 59, 0.7);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            color: #fef3c7;
+            font-size: 14px;
+            font-weight: 800;
+            text-align: center;
+            outline: none;
+        }
+
+        .initial-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+        }
+
+        .btn-apply {
+            flex-shrink: 0;
+            padding: 7px 12px;
+            border-radius: 9px;
+            background: #f59e0b;
+            color: #052e16;
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .btn-apply:active {
+            transform: scale(0.95);
+        }
+
+        .btn-apply.is-confirm {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           MODO HORIZONTAL (2 columnas equilibradas sin scroll)
+           ========================================================= */
+        .app-shell.is-horizontal .header-title { font-size: 0.9rem; }
+        .app-shell.is-horizontal .header-subtitle { font-size: 0.64rem; }
+
+        .app-shell.is-horizontal .content-grid {
+            grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+            grid-template-rows: 1fr;
+            gap: 12px;
+            padding: 5px 12px 9px;
+            align-items: stretch;
+        }
+
+        .app-shell.is-horizontal .col-left {
+            justify-content: space-between;
+            gap: 5px;
+        }
+
+        .app-shell.is-horizontal .col-right {
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .app-shell.is-horizontal .counter-number {
+            font-size: clamp(2.5rem, 11vh, 4.4rem);
+        }
+
+        #app-stage.is-rotated .app-shell.is-horizontal .counter-number {
+            font-size: clamp(2.5rem, 14vw, 4.2rem);
+        }
+
+        .app-shell.is-horizontal .btn-main-add {
+            padding: 10px 14px;
+            font-size: 1rem;
+        }
+
+        .app-shell.is-horizontal .stats-card {
+            padding: 7px 9px;
+        }
+
+        .app-shell.is-horizontal .avg-value {
+            font-size: 1.2rem;
+        }
+
+        .app-shell.is-horizontal .summary-card {
+            padding: 5px 7px;
+        }
+
+        .app-shell.is-horizontal .summary-value {
+            font-size: 0.96rem;
+        }
+
+        /* =========================================================
+           MODALES Y TOASTS
+           ========================================================= */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, 0.74);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 330px;
+            background: #06281c;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 0.92rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #fde68a;
+            text-align: center;
+        }
+
+        .modal-desc {
+            margin: 0;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: #d1fae5;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(6, 78, 59, 0.8);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fef3c7;
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+        }
+
+        .modal-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .modal-btn {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .modal-btn.secondary {
+            background: rgba(6, 78, 59, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #d1fae5;
+        }
+
+        .modal-btn.primary {
+            background: #f59e0b;
+            color: #052e16;
+        }
+
+        .install-steps {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #ecfdf5;
+        }
+
+        .install-steps li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            background: rgba(6, 78, 59, 0.5);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 10px;
+            padding: 8px 10px;
+            line-height: 1.35;
+        }
+
+        .step-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: #f59e0b;
+            color: #052e16;
+            font-weight: 900;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Toast discreto */
+        .toast {
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            z-index: 35;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(5, 46, 22, 0.96);
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef3c7;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.is-visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* =========================================================
+           ANIMACIONES
+           ========================================================= */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        @keyframes popIncrement {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.13); color: #fbbf24; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes popDecrement {
+            0% { transform: scale(1); }
+            40% { transform: scale(0.9); color: #f87171; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeReset {
+            0% { opacity: 0.4; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-inc { animation: popIncrement 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .animate-dec { animation: popDecrement 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .animate-reset { animation: fadeReset 0.28s ease-out; }
+    </style>
+</head>
+<body class="festive-bg">
+
+    <div id="app-stage" class="festive-bg">
+        <main id="app-shell" class="app-shell">
+
+            <!-- Guirnalda superior -->
+            <div aria-hidden="true" class="lights-bar">
+                <span class="light-dot gold"></span>
+                <span class="light-dot red"></span>
+                <span class="light-dot green"></span>
+                <span class="light-dot gold"></span>
+                <span class="light-dot red"></span>
+                <span class="light-dot green"></span>
+                <span class="light-dot gold"></span>
+                <span class="light-dot red"></span>
+            </div>
+
+            <!-- Toast flotante -->
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+            <!-- Cabecera -->
+            <header class="app-header">
+                <div class="brand">
+                    <svg viewBox="0 0 48 32" class="brand-icon" aria-hidden="true">
+                        <rect x="3" y="4" width="42" height="24" rx="7" fill="#15803d" stroke="#86efac" stroke-width="1.6"/>
+                        <path d="M6 10c10-2 26-2 36 0M6 22c10 2 26 2 36 0" stroke="#166534" stroke-width="1.3" fill="none"/>
+                        <path d="M16 4v24M32 4v24M3 16h42" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="24" cy="16" r="2.4" fill="#f59e0b"/>
+                    </svg>
+                    <div class="brand-text">
+                        <h1 class="header-title">Hallacas y Bollos</h1>
+                        <p class="header-subtitle">🇻🇪 ¡Feliz Navidad! · v2.0 Sin Internet</p>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <!-- Botón Instalar App (PWA) -->
+                    <button id="btn-install" type="button" class="icon-btn install-btn" aria-label="Instalar aplicación en el teléfono">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+                        </svg>
+                        <span>Instalar</span>
+                    </button>
+
+                    <!-- Sonido opcional -->
+                    <button id="btn-sound" type="button" class="icon-btn" aria-label="Activar o silenciar sonido" aria-pressed="false" title="Sonido">
+                        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zm9.5 4.5l-5 5m0-5l5 5"/>
+                        </svg>
+                        <svg id="icon-sound-on" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zm4.5 3.5a5 5 0 010 7m3-10a9 9 0 010 13"/>
+                        </svg>
+                    </button>
+
+                    <!-- Compartir resumen -->
+                    <button id="btn-share" type="button" class="icon-btn" aria-label="Compartir resumen navideño" title="Compartir resumen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Botón Horizontal / Vertical (solo visible si el teléfono está vertical) -->
+                    <button id="btn-orientation" type="button" class="icon-btn" aria-label="Cambiar a vista horizontal" title="Girar vista">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Cuerpo principal -->
+            <div class="content-grid">
+
+                <!-- COLUMNA IZQUIERDA -->
+                <section class="col-left" aria-label="Contador principal">
+
+                    <!-- Selector Hallacas / Bollos + Total General -->
+                    <div class="summary-strip">
+                        <div id="card-hallacas" class="summary-card selectable" role="button" tabindex="0" aria-label="Seleccionar contador de Hallacas">
+                            <div>
+                                <span class="summary-label">Hallacas</span>
+                                <span id="hallacas-display" class="summary-value tabular">159</span>
+                            </div>
+                            <button id="btn-edit-hallacas" type="button" class="mini-edit-btn" aria-label="Editar cantidad de hallacas">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div id="card-bollos" class="summary-card selectable is-active" role="button" tabindex="0" aria-label="Seleccionar contador de Bollos">
+                            <div>
+                                <span class="summary-label">Bollos</span>
+                                <span id="bollos-summary-display" class="summary-value tabular">0</span>
+                            </div>
+                            <button id="btn-edit-bollos" type="button" class="mini-edit-btn" aria-label="Editar cantidad de bollos">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="summary-card total-card" aria-label="Total general">
+                            <div>
+                                <span class="summary-label">Total</span>
+                                <span id="total-display" class="summary-value tabular">159</span>
+                            </div>
+                            <span aria-hidden="true" style="font-size:1rem;line-height:1;">🎄</span>
+                        </div>
+                    </div>
+
+                    <!-- Número gigante activo + cronómetro en vivo + meta -->
+                    <div class="counter-hero">
+                        <div class="counter-top-row">
+                            <span id="active-mode-label" class="counter-mode-label">Bollos</span>
+                            <span id="live-timer-pill" class="live-timer-pill tabular hidden">⏱ 0:00</span>
+                        </div>
+
+                        <span id="main-count-display" class="counter-number tabular">0</span>
+
+                        <p id="initial-indicator" class="initial-pill tabular">Inicio: 0 · +0 bollos</p>
+
+                        <!-- Barra de Meta tocable -->
+                        <button id="btn-goal" type="button" class="goal-box" aria-label="Configurar meta">
+                            <div class="goal-row">
+                                <span id="goal-text">🎯 Tocar para fijar meta</span>
+                                <span id="goal-eta" class="goal-eta tabular"></span>
+                            </div>
+                            <div id="goal-track" class="goal-track hidden">
+                                <div id="goal-fill" class="goal-fill"></div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Botón gigante +1 -->
+                    <button id="btn-increment" type="button" class="btn-main-add" aria-label="Sumar 1">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                        <span id="btn-increment-text">Sumar 1 Bollo</span>
+                    </button>
+                </section>
+
+                <!-- COLUMNA DERECHA -->
+                <section class="col-right" aria-label="Estadísticas y controles">
+
+                    <!-- Tarjeta de estadísticas -->
+                    <div class="stats-card">
+                        <div class="stats-avg-block">
+                            <div class="stats-avg-head">
+                                <span id="avg-label" class="stats-label">Tiempo promedio por bollo</span>
+                                <span id="paused-badge" class="paused-badge hidden">En pausa</span>
+                            </div>
+                            <p id="avg-time-display" class="avg-value tabular">--</p>
+                        </div>
+
+                        <div class="stats-subgrid">
+                            <div class="stats-cell">
+                                <div class="stats-label">Último</div>
+                                <p id="last-time-display" class="stats-cell-val tabular">--</p>
+                            </div>
+                            <div class="stats-cell">
+                                <div class="stats-label">Ritmo</div>
+                                <p id="rate-display" class="stats-cell-val tabular">--</p>
+                            </div>
+                            <div class="stats-cell">
+                                <div class="stats-label">Activo</div>
+                                <p id="active-time-display" class="stats-cell-val tabular">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controles: Pausar | -1 | Reiniciar -->
+                    <div class="controls-row">
+                        <button id="btn-pause" type="button" class="ctrl-btn" disabled aria-label="Pausar medición" aria-pressed="false">
+                            <svg id="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/>
+                            </svg>
+                            <svg id="icon-play" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
+                            </svg>
+                            <span id="btn-pause-text">Pausar</span>
+                        </button>
+
+                        <button id="btn-decrement" type="button" class="ctrl-btn" aria-label="Restar 1">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15"/>
+                            </svg>
+                            <span>-1</span>
+                        </button>
+
+                        <button id="btn-reset" type="button" class="ctrl-btn danger" aria-label="Reiniciar contador activo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                            </svg>
+                            <span id="btn-reset-text">Reiniciar</span>
+                        </button>
+                    </div>
+
+                    <!-- Valor inicial del contador activo -->
+                    <form id="initial-value-form" class="initial-form" novalidate>
+                        <label id="initial-form-label" for="initial-value-input" class="initial-label">Inicio bollos</label>
+                        <input
+                            id="initial-value-input"
+                            type="number"
+                            min="0"
+                            step="1"
+                            value="0"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            aria-label="Valor inicial"
+                            class="initial-input tabular"
+                        />
+                        <button id="btn-apply-initial" type="submit" class="btn-apply">Aplicar</button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Modal editar cantidad manual (Hallacas o Bollos) -->
+            <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+                <form id="edit-form" class="modal-card" novalidate>
+                    <h2 id="edit-modal-title" class="modal-title">Ajustar Hallacas</h2>
+                    <input id="edit-input" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" class="modal-input tabular" />
+                    <div class="modal-actions">
+                        <button id="btn-cancel-edit" type="button" class="modal-btn secondary">Cancelar</button>
+                        <button type="submit" class="modal-btn primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal configurar Meta -->
+            <div id="goal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+                <form id="goal-form" class="modal-card" novalidate>
+                    <h2 id="goal-modal-title" class="modal-title">Meta de Bollos</h2>
+                    <p class="modal-desc">Escribe cuántos quieres completar en total (pon 0 para quitar la meta).</p>
+                    <input id="goal-input" type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" class="modal-input tabular" />
+                    <div class="modal-actions">
+                        <button id="btn-cancel-goal" type="button" class="modal-btn secondary">Cancelar</button>
+                        <button type="submit" class="modal-btn primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal guía de instalación (iPhone / navegadores sin prompt directo) -->
+            <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+                <div class="modal-card">
+                    <h2 id="install-modal-title" class="modal-title">Instalar en tu teléfono</h2>
+                    <p id="install-modal-desc" class="modal-desc">Instálala para abrirla a pantalla completa y usarla 100% sin internet.</p>
+                    <ol id="install-steps-list" class="install-steps"></ol>
+                    <button id="btn-close-install" type="button" class="modal-btn primary" style="width:100%;">Entendido</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // =========================================================
+        // CONSTANTES Y MODELO DE ESTADO v2.0
+        // =========================================================
+        const STORAGE_KEY_V2 = 'contador_hallacas_bollos_v2';
+        const STORAGE_KEY_V1 = 'contador_hallacas_bollos_v1';
+        const LONG_BREAK_MS = 10 * 60 * 1000; // 10 min sin tocar = descanso automático
+        const UNDO_INTERVAL_WINDOW_MS = 15000; // Si restas dentro de 15s, borra el último intervalo falso
+
+        function createCounterState(initialCount, initialBase = 0) {
+            return {
+                count: initialCount,
+                initial: initialBase,
+                goal: 0,
+                intervals: [],
+                lastIncrementAt: null, // Epoch ms (persiste al recargar)
+                isPaused: false,
+                pauseStartAt: null,
+                pausedDuration: 0,
+                lastActionAt: null
+            };
+        }
+
+        let state = {
+            activeMode: 'bollos', // 'bollos' | 'hallacas'
+            layoutMode: 'vertical',
+            soundEnabled: false,
+            counters: {
+                hallacas: createCounterState(159, 159),
+                bollos: createCounterState(0, 0)
+            }
+        };
+
+        // Confirmaciones de doble toque
+        let resetConfirmPending = false;
+        let resetConfirmTimer = null;
+        let applyConfirmPending = false;
+        let applyConfirmTimer = null;
+
+        // Estado de modales y PWA
+        let editingTarget = 'hallacas';
+        let deferredInstallPrompt = null;
+        let wakeLockSentinel = null;
+        let audioCtx = null;
+        let toastTimer = null;
+
+        // =========================================================
+        // REFERENCIAS AL DOM
+        // =========================================================
+        const appStage = document.getElementById('app-stage');
+        const appShell = document.getElementById('app-shell');
+        const toastEl = document.getElementById('toast');
+
+        const btnInstall = document.getElementById('btn-install');
+        const btnSound = document.getElementById('btn-sound');
+        const iconSoundOff = document.getElementById('icon-sound-off');
+        const iconSoundOn = document.getElementById('icon-sound-on');
+        const btnShare = document.getElementById('btn-share');
+        const btnOrientation = document.getElementById('btn-orientation');
+
+        const cardHallacas = document.getElementById('card-hallacas');
+        const cardBollos = document.getElementById('card-bollos');
+        const hallacasDisplay = document.getElementById('hallacas-display');
+        const bollosSummaryDisplay = document.getElementById('bollos-summary-display');
+        const totalDisplay = document.getElementById('total-display');
+        const btnEditHallacas = document.getElementById('btn-edit-hallacas');
+        const btnEditBollos = document.getElementById('btn-edit-bollos');
+
+        const activeModeLabel = document.getElementById('active-mode-label');
+        const liveTimerPill = document.getElementById('live-timer-pill');
+        const mainCountDisplay = document.getElementById('main-count-display');
+        const initialIndicator = document.getElementById('initial-indicator');
+        const btnGoal = document.getElementById('btn-goal');
+        const goalText = document.getElementById('goal-text');
+        const goalEta = document.getElementById('goal-eta');
+        const goalTrack = document.getElementById('goal-track');
+        const goalFill = document.getElementById('goal-fill');
+
+        const btnIncrement = document.getElementById('btn-increment');
+        const btnIncrementText = document.getElementById('btn-increment-text');
+
+        const avgLabel = document.getElementById('avg-label');
+        const pausedBadge = document.getElementById('paused-badge');
+        const avgTimeDisplay = document.getElementById('avg-time-display');
+        const lastTimeDisplay = document.getElementById('last-time-display');
+        const rateDisplay = document.getElementById('rate-display');
+        const activeTimeDisplay = document.getElementById('active-time-display');
+
+        const btnPause = document.getElementById('btn-pause');
+        const btnPauseText = document.getElementById('btn-pause-text');
+        const iconPause = document.getElementById('icon-pause');
+        const iconPlay = document.getElementById('icon-play');
+        const btnDecrement = document.getElementById('btn-decrement');
+        const btnReset = document.getElementById('btn-reset');
+        const btnResetText = document.getElementById('btn-reset-text');
+
+        const initialValueForm = document.getElementById('initial-value-form');
+        const initialFormLabel = document.getElementById('initial-form-label');
+        const initialValueInput = document.getElementById('initial-value-input');
+        const btnApplyInitial = document.getElementById('btn-apply-initial');
+
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const editModalTitle = document.getElementById('edit-modal-title');
+        const editInput = document.getElementById('edit-input');
+        const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+        const goalModal = document.getElementById('goal-modal');
+        const goalForm = document.getElementById('goal-form');
+        const goalModalTitle = document.getElementById('goal-modal-title');
+        const goalInput = document.getElementById('goal-input');
+        const btnCancelGoal = document.getElementById('btn-cancel-goal');
+
+        const installModal = document.getElementById('install-modal');
+        const installModalDesc = document.getElementById('install-modal-desc');
+        const installStepsList = document.getElementById('install-steps-list');
+        const btnCloseInstall = document.getElementById('btn-close-install');
+
+        // =========================================================
+        // UTILIDADES: TEXTO, VIBRACIÓN, SONIDO, TOAST, WAKE LOCK
+        // =========================================================
+        function getActive() {
+            return state.counters[state.activeMode];
+        }
+
+        function labelsFor(mode) {
+            return mode === 'hallacas'
+                ? { singular: 'Hallaca', plural: 'Hallacas', lowerSingular: 'hallaca', lowerPlural: 'hallacas' }
+                : { singular: 'Bollo', plural: 'Bollos', lowerSingular: 'bollo', lowerPlural: 'bollos' };
+        }
+
+        function showToast(message) {
+            toastEl.textContent = message;
+            toastEl.classList.add('is-visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('is-visible');
+            }, 2800);
+        }
+
+        function vibrate(pattern) {
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(pattern);
+                }
+            } catch (_) {}
+        }
+
+        function playTone(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'milestone') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.09);
+                    osc.frequency.setValueAtTime(1046, now + 0.18);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                    osc.start(now);
+                    osc.stop(now + 0.39);
+                } else if (type === 'dec') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587, now);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch (_) {}
+        }
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                    wakeLockSentinel.addEventListener('release', () => {
+                        wakeLockSentinel = null;
+                    });
+                }
+            } catch (_) {}
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                requestWakeLock();
+                updateLiveTimer();
+            }
+        });
+
+        // =========================================================
+        // PERSISTENCIA (CON MIGRACIÓN SUAVE DESDE v1)
+        // =========================================================
+        function sanitizeCounter(raw, fallbackCount, fallbackInitial) {
+            const c = createCounterState(fallbackCount, fallbackInitial);
+            if (!raw || typeof raw !== 'object') return c;
+            if (typeof raw.count === 'number' && Number.isFinite(raw.count)) c.count = Math.max(0, Math.trunc(raw.count));
+            if (typeof raw.initial === 'number' && Number.isFinite(raw.initial)) c.initial = Math.max(0, Math.trunc(raw.initial));
+            if (typeof raw.goal === 'number' && Number.isFinite(raw.goal)) c.goal = Math.max(0, Math.trunc(raw.goal));
+            if (Array.isArray(raw.intervals)) {
+                c.intervals = raw.intervals.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
+            }
+            if (typeof raw.lastIncrementAt === 'number' && Number.isFinite(raw.lastIncrementAt)) {
+                c.lastIncrementAt = raw.lastIncrementAt;
+            }
+            if (typeof raw.isPaused === 'boolean') c.isPaused = raw.isPaused;
+            if (typeof raw.pauseStartAt === 'number' && Number.isFinite(raw.pauseStartAt)) {
+                c.pauseStartAt = raw.pauseStartAt;
+            }
+            if (typeof raw.pausedDuration === 'number' && Number.isFinite(raw.pausedDuration)) {
+                c.pausedDuration = Math.max(0, raw.pausedDuration);
+            }
+            return c;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+            } catch (err) {
+                console.error('Error guardando estado:', err);
+            }
+        }
+
+        function loadState() {
+            try {
+                const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+                if (rawV2) {
+                    const data = JSON.parse(rawV2);
+                    if (data.activeMode === 'hallacas' || data.activeMode === 'bollos') {
+                        state.activeMode = data.activeMode;
+                    }
+                    if (data.layoutMode === 'horizontal' || data.layoutMode === 'vertical') {
+                        state.layoutMode = data.layoutMode;
+                    }
+                    state.soundEnabled = Boolean(data.soundEnabled);
+                    if (data.counters) {
+                        state.counters.hallacas = sanitizeCounter(data.counters.hallacas, 159, 159);
+                        state.counters.bollos = sanitizeCounter(data.counters.bollos, 0, 0);
+                    }
+                    return;
+                }
+
+                // Migrar datos previos de v1 si existen
+                const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+                if (rawV1) {
+                    const old = JSON.parse(rawV1);
+                    if (typeof old.hallacasCount === 'number' && Number.isFinite(old.hallacasCount)) {
+                        const h = Math.max(0, Math.trunc(old.hallacasCount));
+                        state.counters.hallacas.count = h;
+                        state.counters.hallacas.initial = h;
+                    }
+                    if (typeof old.bollosInitial === 'number' && Number.isFinite(old.bollosInitial)) {
+                        state.counters.bollos.initial = Math.max(0, Math.trunc(old.bollosInitial));
+                    }
+                    if (typeof old.bollosCount === 'number' && Number.isFinite(old.bollosCount)) {
+                        state.counters.bollos.count = Math.max(0, Math.trunc(old.bollosCount));
+                    }
+                    if (Array.isArray(old.intervals)) {
+                        state.counters.bollos.intervals = old.intervals.filter((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
+                    }
+                    if (old.layoutMode === 'horizontal' || old.layoutMode === 'vertical') {
+                        state.layoutMode = old.layoutMode;
+                    }
+                    saveState();
+                }
+            } catch (err) {
+                console.error('Error cargando estado:', err);
+            }
+        }
+
+        // =========================================================
+        // PWA: REGISTRO DE SERVICE WORKER Y BOTÓN DE INSTALAR
+        // =========================================================
+        function isStandaloneApp() {
+            return (
+                window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true
+            );
+        }
+
+        function isIOS() {
+            return /iphone|ipad|ipod/i.test(navigator.userAgent);
+        }
+
+        function updateInstallButtonVisibility() {
+            if (isStandaloneApp()) {
+                btnInstall.classList.add('hidden');
+            } else {
+                btnInstall.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            updateInstallButtonVisibility();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButtonVisibility();
+            closeInstallModal();
+            showToast('🎄 ¡App instalada en tu teléfono!');
+        });
+
+        async function handleInstallClick() {
+            vibrate(15);
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice.outcome === 'accepted') {
+                        deferredInstallPrompt = null;
+                        updateInstallButtonVisibility();
+                    }
+                } catch (_) {
+                    openInstallModal();
+                }
+                return;
+            }
+            openInstallModal();
+        }
+
+        function openInstallModal() {
+            installStepsList.innerHTML = '';
+            const steps = isIOS()
+                ? [
+                    'Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) en la barra inferior de Safari.',
+                    'Baja un poco y elige <strong>"Agregar a pantalla de inicio"</strong>.',
+                    'Toca <strong>Agregar</strong> arriba a la derecha. ¡Listo! Ya abrirá sin internet.'
+                ]
+                : [
+                    'Toca el menú del navegador (los <strong>3 puntos ⋮</strong> arriba a la derecha).',
+                    'Elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.',
+                    'Confirma en <strong>Instalar</strong> para tener el ícono en tu teléfono y usarla sin internet.'
+                ];
+
+            installModalDesc.textContent = isIOS()
+                ? 'En iPhone y iPad la instalación se hace en 3 toques desde Safari:'
+                : 'Sigue estos pasos rápidos para dejar la app fija en tu teléfono:';
+
+            steps.forEach((html, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="step-num">${idx + 1}</span><span>${html}</span>`;
+                installStepsList.appendChild(li);
+            });
+
+            installModal.classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            installModal.classList.add('hidden');
+        }
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        // =========================================================
+        // ORIENTACIÓN INTELIGENTE (ARREGLADA)
+        // =========================================================
+        function isPhysicalLandscape() {
+            return window.innerWidth > window.innerHeight;
+        }
+
+        function applyLayoutMode() {
+            const physicalLandscape = isPhysicalLandscape();
+            const showHorizontal = physicalLandscape || state.layoutMode === 'horizontal';
+            const needsCssRotation = !physicalLandscape && state.layoutMode === 'horizontal';
+
+            appShell.classList.toggle('is-horizontal', showHorizontal);
+            appStage.classList.toggle('is-rotated', needsCssRotation);
+
+            // Si el teléfono ya está acostado físicamente, ocultamos el botón manual para evitar confusión
+            if (physicalLandscape) {
+                btnOrientation.classList.add('hidden');
+            } else {
+                btnOrientation.classList.remove('hidden');
+                btnOrientation.classList.toggle('is-on', state.layoutMode === 'horizontal');
+                btnOrientation.setAttribute(
+                    'aria-label',
+                    state.layoutMode === 'horizontal' ? 'Cambiar a vista vertical' : 'Cambiar a vista horizontal'
+                );
+            }
+        }
+
+        function toggleOrientation() {
+            vibrate(15);
+            state.layoutMode = state.layoutMode === 'horizontal' ? 'vertical' : 'horizontal';
+            applyLayoutMode();
+            saveState();
+        }
+
+        // =========================================================
+        // FORMATOS DE TIEMPO Y RENDERIZADO
+        // =========================================================
+        function formatDuration(ms) {
+            const totalSeconds = Math.max(0, ms / 1000);
+            if (totalSeconds < 60) {
+                return `${totalSeconds.toFixed(1)} s`;
+            }
+            const minutes = Math.floor(totalSeconds / 60);
+            const remSeconds = (totalSeconds % 60).toFixed(1).padStart(4, '0');
+            return `${minutes}:${remSeconds}`;
+        }
+
+        function formatClockShort(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            if (h > 0) {
+                return `${h}h ${String(m).padStart(2, '0')}m`;
+            }
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatEtaTime(remainingMs) {
+            const target = new Date(Date.now() + remainingMs);
+            return target.toLocaleTimeString('es-VE', {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function getCurrentElapsedMs(counter) {
+            if (counter.lastIncrementAt === null) return 0;
+            const now = Date.now();
+            const currentPause = counter.isPaused && counter.pauseStartAt !== null
+                ? Math.max(0, now - counter.pauseStartAt)
+                : 0;
+            return Math.max(0, (now - counter.lastIncrementAt) - counter.pausedDuration - currentPause);
+        }
+
+        function updateLiveTimer() {
+            const c = getActive();
+            if (c.lastIncrementAt === null) {
+                liveTimerPill.classList.add('hidden');
+                return;
+            }
+            liveTimerPill.classList.remove('hidden');
+            const elapsed = getCurrentElapsedMs(c);
+            if (c.isPaused) {
+                liveTimerPill.classList.add('is-paused');
+                liveTimerPill.textContent = `⏸ ${formatClockShort(elapsed)}`;
+            } else {
+                liveTimerPill.classList.remove('is-paused');
+                liveTimerPill.textContent = `⏱ ${formatClockShort(elapsed)}`;
+            }
+        }
+
+        function updateSoundUI() {
+            btnSound.classList.toggle('is-on', state.soundEnabled);
+            btnSound.setAttribute('aria-pressed', String(state.soundEnabled));
+            iconSoundOn.classList.toggle('hidden', !state.soundEnabled);
+            iconSoundOff.classList.toggle('hidden', state.soundEnabled);
+        }
+
+        function updateGoalUI() {
+            const c = getActive();
+            const L = labelsFor(state.activeMode);
+
+            if (!c.goal || c.goal <= 0) {
+                goalText.textContent = `🎯 Tocar para fijar meta de ${L.lowerPlural}`;
+                goalEta.textContent = '';
+                goalTrack.classList.add('hidden');
+                return;
+            }
+
+            goalTrack.classList.remove('hidden');
+            const pct = Math.min(100, Math.round((c.count / c.goal) * 100));
+            goalFill.style.width = `${pct}%`;
+
+            const remaining = Math.max(0, c.goal - c.count);
+            if (remaining === 0) {
+                goalText.textContent = `🎉 ¡Meta cumplida! (${c.count}/${c.goal})`;
+                goalEta.textContent = '100%';
+                return;
+            }
+
+            goalText.textContent = `🎯 Meta ${c.goal} · faltan ${remaining}`;
+            if (c.intervals.length > 0) {
+                const avgMs = c.intervals.reduce((a, b) => a + b, 0) / c.intervals.length;
+                goalEta.textContent = `~${formatEtaTime(avgMs * remaining)}`;
+            } else {
+                goalEta.textContent = `${pct}%`;
+            }
+        }
+
+        function updateDisplay(animationClass) {
+            const c = getActive();
+            const L = labelsFor(state.activeMode);
+            const hCount = state.counters.hallacas.count;
+            const bCount = state.counters.bollos.count;
+
+            hallacasDisplay.textContent = hCount;
+            bollosSummaryDisplay.textContent = bCount;
+            totalDisplay.textContent = hCount + bCount;
+
+            cardHallacas.classList.toggle('is-active', state.activeMode === 'hallacas');
+            cardBollos.classList.toggle('is-active', state.activeMode === 'bollos');
+
+            activeModeLabel.textContent = L.plural;
+            mainCountDisplay.textContent = c.count;
+            btnIncrementText.textContent = `Sumar 1 ${L.singular}`;
+            avgLabel.textContent = `Tiempo promedio por ${L.lowerSingular}`;
+            initialFormLabel.textContent = `Inicio ${L.lowerPlural}`;
+
+            const diff = c.count - c.initial;
+            const sign = diff >= 0 ? '+' : '';
+            const unit = Math.abs(diff) === 1 ? L.lowerSingular : L.lowerPlural;
+            initialIndicator.textContent = `Inicio: ${c.initial} · ${sign}${diff} ${unit}`;
+
+            btnDecrement.disabled = c.count <= 0;
+
+            mainCountDisplay.classList.remove('animate-inc', 'animate-dec', 'animate-reset');
+            void mainCountDisplay.offsetWidth;
+            if (animationClass) {
+                mainCountDisplay.classList.add(animationClass);
+            }
+
+            updateGoalUI();
+            updateLiveTimer();
+        }
+
+        function updatePauseUI() {
+            const c = getActive();
+            const hasActiveTimer = c.lastIncrementAt !== null;
+            btnPause.disabled = !hasActiveTimer;
+            btnPause.setAttribute('aria-pressed', String(c.isPaused));
+            btnPause.classList.toggle('is-paused', c.isPaused);
+            pausedBadge.classList.toggle('hidden', !c.isPaused);
+
+            if (c.isPaused) {
+                btnPauseText.textContent = 'Reanudar';
+                iconPause.classList.add('hidden');
+                iconPlay.classList.remove('hidden');
+            } else {
+                btnPauseText.textContent = 'Pausar';
+                iconPause.classList.remove('hidden');
+                iconPlay.classList.add('hidden');
+            }
+        }
+
+        function updateStatsDisplay() {
+            const c = getActive();
+            if (c.intervals.length === 0) {
+                if (c.isPaused) {
+                    avgTimeDisplay.textContent = 'En pausa';
+                } else {
+                    avgTimeDisplay.textContent = c.lastIncrementAt !== null ? 'Midiendo...' : '--';
+                }
+                lastTimeDisplay.textContent = '--';
+                rateDisplay.textContent = '--';
+                activeTimeDisplay.textContent = '--';
+                return;
+            }
+
+            const totalMs = c.intervals.reduce((acc, val) => acc + val, 0);
+            const avgMs = totalMs / c.intervals.length;
+            const lastMs = c.intervals[c.intervals.length - 1];
+            const ratePerMin = avgMs > 0 ? 60000 / avgMs : 0;
+            const ratePerHour = Math.round(ratePerMin * 60);
+
+            avgTimeDisplay.textContent = formatDuration(avgMs);
+            lastTimeDisplay.textContent = formatDuration(lastMs);
+            rateDisplay.textContent = ratePerMin >= 1
+                ? `${ratePerMin.toFixed(1)}/m · ${ratePerHour}/h`
+                : `${ratePerHour}/hora`;
+            activeTimeDisplay.textContent = formatClockShort(totalMs);
+        }
+
+        function cancelConfirmations() {
+            resetConfirmPending = false;
+            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = null;
+            btnResetText.textContent = 'Reiniciar';
+            btnReset.classList.remove('danger-confirm');
+
+            applyConfirmPending = false;
+            if (applyConfirmTimer) clearTimeout(applyConfirmTimer);
+            applyConfirmTimer = null;
+            btnApplyInitial.textContent = 'Aplicar';
+            btnApplyInitial.classList.remove('is-confirm');
+        }
+
+        function refreshAllUI(anim = '') {
+            initialValueInput.value = getActive().initial;
+            updateDisplay(anim);
+            updatePauseUI();
+            updateStatsDisplay();
+            updateSoundUI();
+        }
+
+        // =========================================================
+        // ACCIONES PRINCIPALES
+        // =========================================================
+        function switchMode(mode) {
+            if (state.activeMode === mode) return;
+            vibrate(12);
+            cancelConfirmations();
+            state.activeMode = mode;
+            saveState();
+            refreshAllUI('animate-reset');
+        }
+
+        function handleIncrement() {
+            vibrate(18);
+            cancelConfirmations();
+
+            const c = getActive();
+            const now = Date.now();
+            const prevCount = c.count;
+            c.count += 1;
+
+            // Si estaba en pausa, cerrar la pausa descontando ese tiempo
+            if (c.isPaused && c.pauseStartAt !== null) {
+                c.pausedDuration += Math.max(0, now - c.pauseStartAt);
+                c.pauseStartAt = null;
+                c.isPaused = false;
+            }
+
+            if (c.lastIncrementAt !== null) {
+                const interval = Math.max(0, (now - c.lastIncrementAt) - c.pausedDuration);
+                if (interval > LONG_BREAK_MS) {
+                    showToast('☕ Descanso largo detectado · no afectó el promedio');
+                } else {
+                    c.intervals.push(interval);
+                }
+            }
+
+            c.lastIncrementAt = now;
+            c.pausedDuration = 0;
+            c.lastActionAt = now;
+
+            // Sonido de hito cada 10 o al cumplir la meta
+            const hitGoal = c.goal > 0 && prevCount < c.goal && c.count >= c.goal;
+            if (hitGoal) {
+                vibrate([30, 50, 30, 50, 60]);
+                playTone('milestone');
+                showToast(`🎉 ¡Meta cumplida! ${c.count} ${labelsFor(state.activeMode).lowerPlural}`);
+            } else if (c.count > 0 && c.count % 10 === 0) {
+                playTone('milestone');
+            } else {
+                playTone('inc');
+            }
+
+            saveState();
+            updateDisplay('animate-inc');
+            updatePauseUI();
+            updateStatsDisplay();
+        }
+
+        function handleDecrement() {
+            const c = getActive();
+            if (c.count <= 0) {
+                vibrate(8);
+                return;
+            }
+
+            vibrate(12);
+            playTone('dec');
+            cancelConfirmations();
+
+            c.count = Math.max(0, c.count - 1);
+
+            // Si corriges un doble toque reciente, borra ese último intervalo para no dañar el promedio
+            if (c.lastActionAt && (Date.now() - c.lastActionAt) <= UNDO_INTERVAL_WINDOW_MS && c.intervals.length > 0) {
+                c.intervals.pop();
+                c.lastActionAt = null;
+                showToast('↩️ Corregido (sin afectar el promedio)');
+            }
+
+            saveState();
+            updateDisplay('animate-dec');
+            updateStatsDisplay();
+        }
+
+        function togglePause() {
+            const c = getActive();
+            if (c.lastIncrementAt === null) return;
+            vibrate(15);
+            cancelConfirmations();
+
+            const now = Date.now();
+            if (!c.isPaused) {
+                c.isPaused = true;
+                c.pauseStartAt = now;
+            } else {
+                if (c.pauseStartAt !== null) {
+                    c.pausedDuration += Math.max(0, now - c.pauseStartAt);
+                }
+                c.pauseStartAt = null;
+                c.isPaused = false;
+            }
+
+            saveState();
+            updatePauseUI();
+            updateStatsDisplay();
+            updateLiveTimer();
+        }
+
+        function handleReset() {
+            const c = getActive();
+            const hasChanges =
+                c.count !== c.initial ||
+                c.lastIncrementAt !== null ||
+                c.intervals.length > 0 ||
+                c.isPaused;
+
+            if (!hasChanges) {
+                vibrate(10);
+                return;
+            }
+
+            if (!resetConfirmPending) {
+                vibrate(20);
+                cancelConfirmations();
+                resetConfirmPending = true;
+                btnResetText.textContent = '¿Seguro?';
+                btnReset.classList.add('danger-confirm');
+                resetConfirmTimer = setTimeout(cancelConfirmations, 3200);
+                return;
+            }
+
+            vibrate([25, 40, 25]);
+            cancelConfirmations();
+
+            c.count = c.initial;
+            c.lastIncrementAt = null;
+            c.intervals = [];
+            c.isPaused = false;
+            c.pauseStartAt = null;
+            c.pausedDuration = 0;
+            c.lastActionAt = null;
+
+            saveState();
+            updateDisplay('animate-reset');
+            updatePauseUI();
+            updateStatsDisplay();
+            showToast(`🔄 ${labelsFor(state.activeMode).plural} reiniciados`);
+        }
+
+        function applyInitialValue(event) {
+            if (event) event.preventDefault();
+            const c = getActive();
+            const parsed = parseInt(initialValueInput.value, 10);
+            const cleanValue = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+            initialValueInput.value = cleanValue;
+
+            const hasProgress = c.intervals.length > 0 || c.count !== c.initial;
+            if (hasProgress && !applyConfirmPending) {
+                vibrate(18);
+                cancelConfirmations();
+                applyConfirmPending = true;
+                btnApplyInitial.textContent = '¿Aplicar?';
+                btnApplyInitial.classList.add('is-confirm');
+                applyConfirmTimer = setTimeout(cancelConfirmations, 3200);
+                return;
+            }
+
+            vibrate(18);
+            cancelConfirmations();
+
+            c.initial = cleanValue;
+            c.count = cleanValue;
+            c.lastIncrementAt = null;
+            c.intervals = [];
+            c.isPaused = false;
+            c.pauseStartAt = null;
+            c.pausedDuration = 0;
+            c.lastActionAt = null;
+
+            saveState();
+            updateDisplay('animate-reset');
+            updatePauseUI();
+            updateStatsDisplay();
+            initialValueInput.blur();
+            showToast(`✅ Inicio fijado en ${cleanValue}`);
+        }
+
+        function toggleSound() {
+            vibrate(12);
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (state.soundEnabled) {
+                playTone('inc');
+                showToast('🔊 Sonido activado');
+            } else {
+                showToast('🔇 Sonido silenciado');
+            }
+        }
+
+        async function shareSummary() {
+            vibrate(15);
+            const h = state.counters.hallacas;
+            const b = state.counters.bollos;
+            const total = h.count + b.count;
+            const c = getActive();
+            const L = labelsFor(state.activeMode);
+
+            let statsLine = '';
+            if (c.intervals.length > 0) {
+                const totalMs = c.intervals.reduce((a, x) => a + x, 0);
+                const avgMs = totalMs / c.intervals.length;
+                const perHour = Math.round(3600000 / avgMs);
+                statsLine = `\n⏱ Promedio (${L.lowerPlural}): ${formatDuration(avgMs)} (${perHour}/hora)\n🕒 Tiempo activo: ${formatClockShort(totalMs)}`;
+            }
+
+            const text = `🎄 Resumen Navideño 🇻🇪\n• Hallacas: ${h.count}\n• Bollos: ${b.count}\n• Total general: ${total}${statsLine}`;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: 'Resumen Navideño', text });
+                    return;
+                }
+            } catch (_) {
+                // Si el usuario cancela compartir, no hacemos nada
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('📋 Resumen copiado para WhatsApp');
+            } catch (_) {
+                showToast(`Total: ${total} (${h.count} hallacas + ${b.count} bollos)`);
+            }
+        }
+
+        // =========================================================
+        // MODALES DE EDICIÓN Y META
+        // =========================================================
+        function openEditModal(target, event) {
+            if (event) event.stopPropagation();
+            vibrate(12);
+            cancelConfirmations();
+            editingTarget = target;
+            editModalTitle.textContent = target === 'hallacas' ? 'Ajustar Hallacas' : 'Ajustar Bollos';
+            editInput.value = state.counters[target].count;
+            editModal.classList.remove('hidden');
+            setTimeout(() => {
+                editInput.focus();
+                editInput.select();
+            }, 50);
+        }
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+            editInput.blur();
+        }
+
+        function saveEdit(event) {
+            event.preventDefault();
+            vibrate(18);
+            const parsed = parseInt(editInput.value, 10);
+            if (!Number.isNaN(parsed) && parsed >= 0) {
+                state.counters[editingTarget].count = parsed;
+                saveState();
+                updateDisplay('');
+            }
+            closeEditModal();
+        }
+
+        function openGoalModal() {
+            vibrate(12);
+            cancelConfirmations();
+            const L = labelsFor(state.activeMode);
+            goalModalTitle.textContent = `Meta de ${L.plural}`;
+            goalInput.value = getActive().goal || '';
+            goalModal.classList.remove('hidden');
+            setTimeout(() => {
+                goalInput.focus();
+                goalInput.select();
+            }, 50);
+        }
+
+        function closeGoalModal() {
+            goalModal.classList.add('hidden');
+            goalInput.blur();
+        }
+
+        function saveGoal(event) {
+            event.preventDefault();
+            vibrate(18);
+            const parsed = parseInt(goalInput.value, 10);
+            getActive().goal = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+            saveState();
+            updateGoalUI();
+            closeGoalModal();
+        }
+
+        // =========================================================
+        // INICIALIZACIÓN Y EVENTOS
+        // =========================================================
+        loadState();
+        applyLayoutMode();
+        updateInstallButtonVisibility();
+        refreshAllUI('');
+        requestWakeLock();
+
+        // Actualizar cronómetro en vivo cada segundo
+        setInterval(updateLiveTimer, 1000);
+
+        btnInstall.addEventListener('click', handleInstallClick);
+        btnCloseInstall.addEventListener('click', closeInstallModal);
+        installModal.addEventListener('click', (e) => { if (e.target === installModal) closeInstallModal(); });
+
+        btnSound.addEventListener('click', toggleSound);
+        btnShare.addEventListener('click', shareSummary);
+        btnOrientation.addEventListener('click', toggleOrientation);
+
+        cardHallacas.addEventListener('click', () => switchMode('hallacas'));
+        cardBollos.addEventListener('click', () => switchMode('bollos'));
+        btnEditHallacas.addEventListener('click', (e) => openEditModal('hallacas', e));
+        btnEditBollos.addEventListener('click', (e) => openEditModal('bollos', e));
+
+        btnIncrement.addEventListener('click', handleIncrement);
+        btnDecrement.addEventListener('click', handleDecrement);
+        btnPause.addEventListener('click', togglePause);
+        btnReset.addEventListener('click', handleReset);
+        initialValueForm.addEventListener('submit', applyInitialValue);
+
+        btnGoal.addEventListener('click', openGoalModal);
+        btnCancelGoal.addEventListener('click', closeGoalModal);
+        goalForm.addEventListener('submit', saveGoal);
+        goalModal.addEventListener('click', (e) => { if (e.target === goalModal) closeGoalModal(); });
+
+        btnCancelEdit.addEventListener('click', closeEditModal);
+        editForm.addEventListener('submit', saveEdit);
+        editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+
+        window.addEventListener('resize', applyLayoutMode);
+        window.addEventListener('orientationchange', applyLayoutMode);
+    </script>
+</body>
+</html>
